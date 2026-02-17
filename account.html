@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>账户管理</title>
+    <style>
+        body { font-family: "Microsoft YaHei", Arial, sans-serif; margin:0; background:#f9fafc; color:#333; }
+        header { background:#1769ff; color:white; padding:20px 24px; display:flex; align-items:center; justify-content:space-between; }
+        header h1 { margin:0; }
+        .header-actions { display:flex; align-items:center; gap:12px; }
+        .theme-toggle-btn { border:1px solid rgba(255,255,255,.7); background:transparent; color:#fff; padding:8px 16px; border-radius:999px; font-weight:600; cursor:pointer; }
+        .theme-toggle-btn.active { background:#0d47a1; border-color:#0d47a1; }
+        main { max-width:600px; margin:30px auto; padding:0 15px; }
+        label { display:block; margin:15px 0 5px; font-weight:600; }
+        input { width:100%; padding:10px; border-radius:8px; border:1px solid #ccc; font-size:1rem; }
+        button { margin-top:20px; padding:12px; width:100%; background:#1769ff; color:white; border:none; border-radius:25px; font-size:1.1rem; cursor:pointer; }
+        button:hover { background:#0d47a1; }
+        [data-theme="dark"] body { background:#0b1220; color:#e2e8f0; }
+        [data-theme="dark"] header { background:#0f172a; color:#e2e8f0; }
+        [data-theme="dark"] main { color:#e2e8f0; }
+        [data-theme="dark"] label { color:#e2e8f0; }
+        [data-theme="dark"] input { background:#0b1220; border-color:#1f2a44; color:#e2e8f0; }
+        [data-theme="dark"] button { background:#1e40af; }
+        [data-theme="dark"] button:hover { background:#1e3a8a; }
+        [data-theme="dark"] .theme-toggle-btn { border-color:#1f2a44; color:#e2e8f0; }
+        [data-theme="dark"] .theme-toggle-btn.active { background:#1f2937; border-color:#1f2937; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>账户管理</h1>
+    <div class="header-actions">
+        <button type="button" id="themeToggleBtn" class="theme-toggle-btn">深色模式</button>
+    </div>
+</header>
+
+<main>
+    <form id="accountForm">
+        <label>用户名</label>
+        <input type="text" id="usernameInput" disabled>
+
+        <label>邮箱</label>
+        <input type="email" id="emailInput" required>
+
+        <label>手机号</label>
+        <input type="text" id="phoneInput" required>
+
+        <label>当前密码（确认身份）</label>
+        <input type="password" id="currentPassword" placeholder="请输入当前密码" required>
+
+        <label>新密码</label>
+        <input type="password" id="newPassword" placeholder="不修改请留空">
+
+        <button type="submit">保存修改</button>
+    </form>
+</main>
+
+<script>
+    const themeLangMap = {
+        zh: { on: '深色模式', off: '浅色模式' },
+        en: { on: 'Dark mode', off: 'Light mode' }
+    };
+
+    function initThemeToggle() {
+        const btn = document.getElementById('themeToggleBtn');
+        if (!btn) return;
+        const key = 'appTheme';
+        const getTheme = () => {
+            try { return localStorage.getItem(key) || 'light'; } catch { return 'light'; }
+        };
+        const getLang = () => {
+            try {
+                const lang = localStorage.getItem('appLang');
+                if (lang && themeLangMap[lang]) return lang;
+            } catch {}
+            return document.documentElement.lang?.startsWith('en') ? 'en' : 'zh';
+        };
+        const updateThemeButton = theme => {
+            const lang = getLang();
+            const map = themeLangMap[lang] || themeLangMap.zh;
+            btn.textContent = theme === 'dark' ? map.off : map.on;
+            btn.classList.toggle('active', theme === 'dark');
+        };
+        const setTheme = theme => {
+            document.documentElement.dataset.theme = theme;
+            try { localStorage.setItem(key, theme); } catch {}
+            updateThemeButton(theme);
+        };
+        btn.addEventListener('click', () => {
+            const next = getTheme() === 'dark' ? 'light' : 'dark';
+            setTheme(next);
+        });
+        setTheme(getTheme());
+    }
+
+    const roleMap = { 'user':'普通用户', 'admin':'管理员' };
+
+    async function loadUser() {
+        try {
+            const response = await fetch('/my', { credentials: 'include' });
+            const user = await response.json();
+            if(!user.username){
+                window.location.href = 'index.html';
+                return;
+            }
+            document.getElementById('usernameInput').value = user.username;
+            document.getElementById('emailInput').value = user.email || '';
+            document.getElementById('phoneInput').value = user.phone || '';
+            console.log('当前用户角色:', roleMap[user.role] || '未知角色');
+            return user;
+        } catch(err) {
+            console.error(err);
+            window.location.href = 'index.html';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        initThemeToggle();
+        const currentUser = await loadUser();
+        if(!currentUser) return;
+
+        const form = document.getElementById('accountForm');
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            const email = document.getElementById('emailInput').value.trim();
+            const phone = document.getElementById('phoneInput').value.trim();
+            const currentPassword = document.getElementById('currentPassword').value.trim();
+            const newPassword = document.getElementById('newPassword').value.trim();
+            if(!currentPassword) { alert('请输入当前密码'); return; }
+
+            try {
+                // 验证密码
+                const verifyResp = await fetch('/api/verifyPassword', {
+                    method:'POST',
+                    headers:{ 'Content-Type':'application/json' },
+                    body: JSON.stringify({ username: currentUser.username, password: currentPassword }),
+                    credentials: 'include'
+                });
+                const verifyData = await verifyResp.json();
+                if(!verifyData.success){ alert('当前密码错误'); return; }
+
+                // 更新信息
+                const updateResp = await fetch('/api/updateUser', {
+                    method:'POST',
+                    headers:{ 'Content-Type':'application/json' },
+                    body: JSON.stringify({ username: currentUser.username, email, phone, newPassword }),
+                    credentials: 'include'
+                });
+                const updateData = await updateResp.json();
+                if(updateData.success){
+                    alert('修改成功！');
+                    loadUser();
+                    document.getElementById('currentPassword').value = '';
+                    document.getElementById('newPassword').value = '';
+                } else {
+                    alert('修改失败：' + updateData.message);
+                }
+            } catch(err) {
+                console.error(err);
+                alert('请求失败，请检查网络或服务器');
+            }
+        });
+    });
+</script>
+</body>
+</html>

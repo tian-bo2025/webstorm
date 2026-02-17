@@ -1,0 +1,2145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员后台</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        body{font-family:"Microsoft YaHei",Arial,sans-serif;background:#f0f2f5;margin:0;padding:0;display:block;}
+        header{background:linear-gradient(90deg,#1769ff,#4a90e2);color:white;padding:20px;box-shadow:0 4px 10px rgba(0,0,0,0.1);}
+        header h1{margin:0;font-weight:700;font-size:1.6rem;}
+        .header-inner{max-width:1400px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+        .header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+        .header-actions .lang-switch{display:inline-flex;gap:6px;align-items:center;}
+        .header-actions .lang-switch button,
+        .header-actions .theme-toggle button{
+            border:1px solid rgba(255,255,255,0.45);
+            background:rgba(255,255,255,0.16);
+            color:#fff;
+            border-radius:999px;
+            padding:6px 14px;
+            font-weight:600;
+            cursor:pointer;
+        }
+        .header-actions .lang-switch button.active,
+        .header-actions .theme-toggle button.active{
+            background:#fff;
+            color:#1769ff;
+            border-color:#fff;
+        }
+        .container{display:flex;max-width:1400px;margin:20px auto;gap:20px;min-height:80vh;}
+        .sidebar{width:240px;background:white;padding:15px;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.08);}
+        .sidebar h3{margin-top:0;color:#1769ff;}
+        .sidebar a{display:block;color:#1769ff;text-decoration:none;padding:12px 15px;margin-bottom:6px;border-radius:8px;font-weight:600;transition:0.3s;}
+        .sidebar a:hover{background:#e6f0ff;color:#0d47a1;}
+        .main{flex:1;background:white;padding:20px;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.08);}
+        table{width:100%;border-collapse:separate;border-spacing:0;margin-top:15px;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.05);}
+        th,td{padding:10px;text-align:center;border-bottom:1px solid #f0f0f0;}
+        th{background:#f5f8ff;color:#1769ff;font-weight:600;}
+        tr:hover{background:#f0f4ff;}
+        img.product-img{width:80px;height:50px;object-fit:cover;border-radius:6px;}
+        button{padding:6px 12px;border:none;border-radius:6px;cursor:pointer;margin:2px;transition:0.3s;font-weight:600;}
+        button.edit{background:#1769ff;color:white;}
+        button.edit:hover{background:#0d47a1;}
+        button.delete{background:#e74c3c;color:white;}
+        button.delete:hover{background:#c0392b;}
+        button.top{background:#27ae60;color:white;}
+        button.top:hover{background:#1e8449;}
+        form input[type=text],form textarea,form input[type=file]{width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;margin-bottom:10px;box-sizing:border-box;}
+        form button{width:100%;background:#1769ff;color:white;padding:10px;border-radius:8px;margin-top:5px;}
+        form button:hover{background:#0d47a1;}
+        .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);justify-content:center;align-items:center;z-index:999;}
+        .modal-content{background:white;padding:25px;border-radius:12px;width:90%;max-width:500px;max-height:90%;overflow:auto;box-shadow:0 8px 20px rgba(0,0,0,0.2);}
+        .modal-content h3{margin-top:0;color:#1769ff;}
+        .modal-content input[type=text],.modal-content textarea,.modal-content input[type=file]{width:100%;padding:8px;margin-bottom:12px;border-radius:6px;border:1px solid #ccc;}
+        .modal-content button{width:100%;padding:10px;border-radius:8px;margin-top:6px;font-weight:600;}
+
+        /* 占位模块样式 */
+        .placeholder{background:#f9f9f9;border:2px dashed #ccc;padding:20px;border-radius:10px;text-align:center;color:#999;margin-top:15px;}
+        .placeholder h3{margin-top:0;color:#666;}
+        .order-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px;}
+        .order-field{display:flex;flex-direction:column;font-size:0.85rem;color:#455a64;}
+        .order-field span{margin-bottom:6px;font-weight:600;}
+        .order-field input,.order-field select{padding:8px;border-radius:6px;border:1px solid #ccc;font-size:0.95rem;box-sizing:border-box;}
+        .order-note{font-size:0.85rem;color:#607d8b;margin-top:6px;}
+        [data-theme="dark"] body{background:#0b1220;color:#e2e8f0;}
+        [data-theme="dark"] header{background:linear-gradient(90deg,#0f172a,#1d4ed8);}
+        [data-theme="dark"] .sidebar{background:#0f172a;box-shadow:0 4px 20px rgba(0,0,0,0.35);}
+        [data-theme="dark"] .sidebar h3{color:#93c5fd;}
+        [data-theme="dark"] .sidebar a{color:#93c5fd;}
+        [data-theme="dark"] .sidebar a:hover{background:#1f2937;color:#e2e8f0;}
+        [data-theme="dark"] .main{background:#0f172a;box-shadow:0 4px 20px rgba(0,0,0,0.35);}
+        [data-theme="dark"] th{background:#111827;color:#93c5fd;}
+        [data-theme="dark"] td{border-bottom:1px solid #1f2a44;color:#e2e8f0;}
+        [data-theme="dark"] tr:hover{background:#111827;}
+        [data-theme="dark"] .placeholder{background:#0b1220;border-color:#1f2a44;color:#94a3b8;}
+        [data-theme="dark"] .placeholder h3{color:#93c5fd;}
+        [data-theme="dark"] form input[type=text],
+        [data-theme="dark"] form input[type=number],
+        [data-theme="dark"] form input[type=datetime-local],
+        [data-theme="dark"] form input[type=date],
+        [data-theme="dark"] form input[type=month],
+        [data-theme="dark"] form textarea,
+        [data-theme="dark"] form select,
+        [data-theme="dark"] .modal-content input[type=text],
+        [data-theme="dark"] .modal-content input[type=number],
+        [data-theme="dark"] .modal-content textarea,
+        [data-theme="dark"] .modal-content select{
+            background:#0b1220;border-color:#1f2a44;color:#e2e8f0;
+        }
+        [data-theme="dark"] .modal-content{background:#0f172a;color:#e2e8f0;}
+        [data-theme="dark"] .modal-content h3{color:#93c5fd;}
+        [data-theme="dark"] .order-note{color:#94a3b8;}
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <h1 data-i18n-text="adminTitle">管理员后台</h1>
+        <div class="header-actions">
+            <div class="lang-switch">
+                <button type="button" data-lang-btn="zh">中文</button>
+                <button type="button" data-lang-btn="en">English</button>
+            </div>
+            <div class="theme-toggle">
+                <button type="button" id="themeToggleBtn" data-i18n-text="themeToggleOn">深色模式</button>
+            </div>
+            <a class="back-home" href="../index.html" data-i18n-text="backToHome">回到主页</a>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <div class="sidebar">
+        <h3 data-i18n-text="adminMenuTitle">管理菜单</h3>
+        <a href="#users" onclick="showSection('users'); return false;" data-i18n-text="sidebarPersonnel">人员管理</a>
+        <a href="#products" onclick="showSection('products'); return false;" data-i18n-text="sidebarProducts">产品管理</a>
+        <a href="#stats" onclick="showSection('stats'); return false;" data-i18n-text="sidebarStats">数据统计</a>
+        <a href="#announcements" onclick="showSection('announcements'); return false;" data-i18n-text="sidebarAnnouncements">公告管理</a>
+        <a href="#orders" onclick="showSection('orders'); return false;" data-i18n-text="sidebarOrders">订单管理</a>
+        <a href="#commute" onclick="showSection('commute'); return false;" data-i18n-text="sidebarCommute">通勤管理</a>
+        <a href="#settings" onclick="showSection('settings'); return false;" data-i18n-text="sidebarSettings">系统设置</a>
+    </div>
+
+    <div class="main">
+        <!-- 人员管理 -->
+        <div id="users" class="section">
+        <h2 data-i18n-text="usersSectionTitle">人员管理</h2>
+        <table id="userTable">
+            <thead><tr><th data-i18n-text="colId">ID</th><th data-i18n-text="colUsername">用户名</th><th data-i18n-text="colNickname">昵称</th><th data-i18n-text="colEmail">邮箱</th><th data-i18n-text="colPhone">手机号</th><th data-i18n-text="colLevel">等级</th><th data-i18n-text="colRole">角色</th><th data-i18n-text="colActions">操作</th></tr></thead>
+                <tbody></tbody>
+            </table>
+
+        <h2 data-i18n-text="addPers
+        onnelTitle">添加人员</h2>
+        <form id="addUserForm">
+            <input type="text" name="username" placeholder="用户名" data-i18n-placeholder="placeholderUsername" required>
+            <input type="text" name="nickname" placeholder="昵称" data-i18n-placeholder="placeholderNickname">
+            <input type="text" name="email" placeholder="邮箱" data-i18n-placeholder="placeholderEmail">
+            <input type="text" name="phone" placeholder="手机号" data-i18n-placeholder="placeholderPhone">
+            <input type="text" name="password" placeholder="初始密码" data-i18n-placeholder="placeholderInitialPassword" required>
+            <select name="role" id="userRoleSelect" style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;margin-bottom:10px;box-sizing:border-box;">
+                    <option value="user" data-i18n-text="roleUser">普通用户</option>
+                    <option value="employee" data-i18n-text="roleEmployee">员工</option>
+                    <option value="admin" data-i18n-text="roleAdmin">管理员</option>
+                </select>
+                <button type="submit" data-i18n-text="addPersonnelBtn">添加人员</button>
+            </form>
+
+        <h2 data-i18n-text="levelAnomaliesTitle">等级异常用户（近7天）</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+                <label><span data-i18n-text="labelDaysRange">时间范围（天）：</span>
+                    <input id="levelDays" type="number" min="1" value="7" style="width:80px;">
+                </label>
+                <label><span data-i18n-text="labelDelta">异常阈值：</span>
+                    <input id="levelDelta" type="number" min="1" value="5" style="width:80px;">
+                </label>
+                <button class="edit" onclick="loadLevelAnomalies()" data-i18n-text="refreshBtn">刷新</button>
+                <button class="edit" onclick="exportLevelAnomalies('csv')" data-i18n-text="exportCsvBtn">导出 CSV</button>
+                <button class="edit" onclick="exportLevelAnomalies('xlsx')" data-i18n-text="exportXlsxBtn">导出 XLSX</button>
+            </div>
+            <table id="levelAnomalyTable">
+                <thead><tr><th data-i18n-text="colUser">用户</th><th data-i18n-text="colRole">角色</th><th data-i18n-text="colChange">变更</th><th data-i18n-text="colReason">原因</th><th data-i18n-text="colTime">时间</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <!-- 产品管理 -->
+        <div id="products" class="section" style="display:none;">
+        <h2 data-i18n-text="productsSectionTitle">主页已展示产品</h2>
+        <table id="productTable">
+            <thead><tr><th data-i18n-text="colId">ID</th><th data-i18n-text="colTitle">标题</th><th data-i18n-text="colDescription">文案</th><th data-i18n-text="colPrice">价格</th><th data-i18n-text="colRemind">提醒谁看</th><th data-i18n-text="colImage">图片</th><th data-i18n-text="colActions">操作</th></tr></thead>
+            <tbody></tbody>
+        </table>
+
+            <h2 data-i18n-text="addProductSectionTitle">添加新产品</h2>
+            <form id="addProductForm">
+                <input type="text" name="title" placeholder="标题" data-i18n-placeholder="placeholderProductTitle" required>
+                <textarea name="description" placeholder="文案" data-i18n-placeholder="placeholderProductDescription"></textarea>
+                <input type="text" name="price" placeholder="价格（如 199.00）" data-i18n-placeholder="placeholderProductPrice">
+                <input type="text" name="remind_to" placeholder="提醒谁看（可选，用户名）" data-i18n-placeholder="placeholderRemindTo" list="adminRemindList">
+                <datalist id="adminRemindList"></datalist>
+                <input type="file" name="image" accept="image/*" multiple>
+                <button type="submit" data-i18n-text="addProductBtn">添加产品</button>
+            </form>
+
+            <h2 style="margin-top:20px;" data-i18n-text="commentsSectionTitle">评论管理</h2>
+            <table id="commentTable">
+                <thead><tr><th data-i18n-text="colId">ID</th><th data-i18n-text="colProduct">产品</th><th data-i18n-text="colUser">用户</th><th data-i18n-text="colRating">评分</th><th data-i18n-text="colRemind">提醒谁看</th><th data-i18n-text="colContent">内容</th><th data-i18n-text="colTime">时间</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <!-- 数据统计（占位） -->
+        <div id="stats" class="section" style="display:none;">
+            <h2 data-i18n-text="dataModuleTitle">数据管理模块</h2>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+                <div class="placeholder"><h3 data-i18n-text="statRegisteredUsers">注册用户数</h3><p id="statTotalUsers">-</p></div>
+                <div class="placeholder"><h3 data-i18n-text="statProducts">产品总数</h3><p id="statTotalProducts">-</p></div>
+                <div class="placeholder"><h3 data-i18n-text="statTodayUsers">今日新增用户</h3><p id="statTodayUsers">-</p></div>
+                <div class="placeholder"><h3 data-i18n-text="statTodayProducts">今日新增产品</h3><p id="statTodayProducts">-</p></div>
+            </div>
+
+            <h2 style="margin-top:20px;" data-i18n-text="trendSectionTitle">近7天趋势</h2>
+            <div class="placeholder" style="padding:10px;">
+                <canvas id="trendChart" width="900" height="280" style="width:100%;max-width:900px;"></canvas>
+            </div>
+
+            <h2 style="margin-top:20px;" data-i18n-text="exportSectionTitle">数据导出</h2>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="edit" onclick="exportData('users')" data-i18n-text="exportUsersCsvBtn">导出用户 CSV</button>
+                <button class="edit" onclick="exportData('products')" data-i18n-text="exportProductsCsvBtn">导出产品 CSV</button>
+                <button class="edit" onclick="exportDataXlsx('users')" data-i18n-text="exportUsersXlsxBtn">导出用户 XLSX</button>
+                <button class="edit" onclick="exportDataXlsx('products')" data-i18n-text="exportProductsXlsxBtn">导出产品 XLSX</button>
+            </div>
+
+            <h2 style="margin-top:20px;" data-i18n-text="backupSectionTitle">备份与恢复（仅超级管理员）</h2>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                <button class="top" onclick="backupDb()" data-i18n-text="backupBtn">下载数据库备份</button>
+                <form id="restoreForm" style="display:flex;gap:10px;align-items:center;">
+                    <input type="file" name="dbfile" accept=".db" required>
+                    <button class="delete" type="submit" data-i18n-text="restoreBtn">上传恢复</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 公告管理（占位） -->
+        <div id="announcements" class="section" style="display:none;">
+            <h2 data-i18n-text="announcementsSectionTitle">公告管理</h2>
+            <table id="announcementTable">
+                <thead><tr><th data-i18n-text="colId">ID</th><th data-i18n-text="colTitle">标题</th><th data-i18n-text="colContent">内容</th><th data-i18n-text="colStatus">状态</th><th data-i18n-text="colTime">时间</th><th data-i18n-text="colActions">操作</th></tr></thead>
+                <tbody></tbody>
+            </table>
+
+            <h2 data-i18n-text="publishAnnouncementTitle">发布公告</h2>
+            <form id="addAnnouncementForm">
+                <input type="text" name="title" placeholder="标题" data-i18n-placeholder="placeholderAnnouncementTitle" required>
+                <textarea name="content" placeholder="内容" data-i18n-placeholder="placeholderAnnouncementContent"></textarea>
+                <select name="status" style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;margin-bottom:10px;box-sizing:border-box;">
+                    <option value="active" data-i18n-text="announceStatusShow">显示</option>
+                    <option value="inactive" data-i18n-text="announceStatusHide">隐藏</option>
+                </select>
+                <button type="submit" data-i18n-text="publishAnnouncementBtn">发布公告</button>
+            </form>
+        </div>
+
+        <!-- 订单管理 -->
+        <div id="orders" class="section" style="display:none;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                <h2 style="margin:0;" data-i18n-text="ordersSectionTitle">订单管理</h2>
+                <button class="edit" type="button" id="adminOrderRefreshBtn" data-i18n-text="refreshOrdersBtn">刷新订单</button>
+            </div>
+            <table id="adminOrderTable">
+                <thead>
+                    <tr>
+                        <th data-i18n-text="colId">ID</th>
+                        <th data-i18n-text="colName">订单名称</th>
+                        <th data-i18n-text="colBuyer">购买人</th>
+                        <th data-i18n-text="colPrice">价格</th>
+                        <th data-i18n-text="colMeetingType">面谈/线上</th>
+                        <th data-i18n-text="colSignedTime">签订时间</th>
+                        <th data-i18n-text="colClosed">是否截至</th>
+                        <th data-i18n-text="colDeadline">截止时间</th>
+                        <th data-i18n-text="colActions">操作</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+
+            <div style="margin-top:24px;">
+                <h2 id="adminOrderFormTitle" style="margin:0 0 12px;" data-i18n-text="newOrderTitle">新建订单</h2>
+                <form id="adminOrderForm">
+                    <div class="order-grid">
+                        <div class="order-field">
+                            <span data-i18n-text="orderNameLabel">订单名称</span>
+                            <input type="text" name="name" placeholder="必填" data-i18n-placeholder="orderNamePlaceholder" required>
+                        </div>
+                        <div class="order-field">
+                            <span data-i18n-text="orderBuyerLabel">购买人</span>
+                            <input type="text" name="buyer" placeholder="例如 张三" data-i18n-placeholder="orderBuyerPlaceholder">
+                        </div>
+                        <div class="order-field">
+                            <span data-i18n-text="orderPriceLabel">价格（元）</span>
+                            <input type="number" name="price" step="0.01" min="0" placeholder="例如 1234.56" data-i18n-placeholder="orderPricePlaceholder">
+                        </div>
+                        <div class="order-field">
+                            <span data-i18n-text="orderMeetingLabel">面谈 / 线上</span>
+                            <select name="meeting_type">
+                                <option value="面谈" data-i18n-text="meetingOptionOffline">面谈</option>
+                                <option value="线上" data-i18n-text="meetingOptionOnline">线上</option>
+                            </select>
+                        </div>
+                        <div class="order-field">
+                            <span data-i18n-text="orderSignedLabel">签订时间</span>
+                            <input type="datetime-local" name="signed_time">
+                        </div>
+                        <div class="order-field">
+                            <span data-i18n-text="orderClosedLabel">是否截至</span>
+                            <select name="is_closed">
+                                <option value="0" selected data-i18n-text="orderClosedNo">否</option>
+                                <option value="1" data-i18n-text="orderClosedYes">是</option>
+                            </select>
+                        </div>
+                        <div class="order-field">
+                            <span data-i18n-text="orderDeadlineLabel">截止时间</span>
+                            <input type="datetime-local" name="deadline">
+                        </div>
+                    </div>
+                    <div class="order-note" data-i18n-text="orderNote">尚未截至请保持“否”，截止时间自动记为 none，编辑时也可更新状态。</div>
+                    <div class="form-actions" style="display:flex;gap:10px;margin-top:14px;">
+                        <button type="submit" class="edit" id="adminOrderSubmitBtn" data-i18n-text="orderSubmitBtn">创建订单</button>
+                        <button type="button" class="secondary" id="adminOrderCancelBtn" style="display:none;" data-i18n-text="orderCancelBtn">取消编辑</button>
+                    </div>
+                </form>
+                <div class="message" id="adminOrderMessage"></div>
+            </div>
+        </div>
+
+        <!-- 通勤管理 -->
+        <div id="commute" class="section" style="display:none;">
+            <h2 data-i18n-text="adminCommuteTitle">通勤管理</h2>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 12px;">
+                <label><span data-i18n-text="adminCommuteMonthLabel">月份：</span>
+                    <input id="commuteAdminMonth" type="month" style="width:160px;">
+                </label>
+                <button class="edit" type="button" onclick="loadCommuteAll()" data-i18n-text="adminCommuteBtnRefresh">刷新</button>
+            </div>
+
+            <h3 data-i18n-text="adminCommuteOverviewTitle">员工通勤概览</h3>
+            <table id="commuteOverviewTable">
+                <thead>
+                <tr>
+                    <th data-i18n-text="adminCommuteThEmployee">员工</th>
+                    <th data-i18n-text="adminCommuteThExpected">应签到</th>
+                    <th data-i18n-text="adminCommuteThChecked">已签到</th>
+                    <th data-i18n-text="adminCommuteThExempt">免签</th>
+                    <th data-i18n-text="adminCommuteThMissed">缺勤</th>
+                    <th data-i18n-text="adminCommuteThLastCheckin">最后签到</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+
+            <h3 style="margin-top:20px;" data-i18n-text="adminCommuteRequestsTitle">免签申请审批</h3>
+            <table id="commuteRequestTable">
+                <thead>
+                <tr>
+                    <th data-i18n-text="adminCommuteThEmployee">员工</th>
+                    <th data-i18n-text="adminCommuteThRange">申请区间</th>
+                    <th data-i18n-text="adminCommuteThReason">原因</th>
+                    <th data-i18n-text="adminCommuteThTargetAdmin">指定管理员</th>
+                    <th data-i18n-text="adminCommuteThStatus">状态</th>
+                    <th data-i18n-text="adminCommuteThOps">操作</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+
+            <h3 style="margin-top:20px;" data-i18n-text="adminCommuteHolidayTitle">节假日维护</h3>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                <label><span data-i18n-text="adminCommuteHolidayDate">日期</span>
+                    <input id="commuteHolidayDate" type="date" style="width:180px;">
+                </label>
+                <label><span data-i18n-text="adminCommuteHolidayName">名称</span>
+                    <input id="commuteHolidayName" type="text" style="width:220px;">
+                </label>
+                <button class="edit" type="button" onclick="addCommuteHoliday()" data-i18n-text="adminCommuteBtnAddHoliday">新增节假日</button>
+            </div>
+            <div class="placeholder" style="margin-top:10px;padding:12px;text-align:left;">
+                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+                    <div style="font-weight:700;color:#666;" data-i18n-text="adminCommuteHolidayTemplatePanelTitle">中国法定节假日模板（至少8种）</div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                        <label><span data-i18n-text="adminCommuteHolidayTemplateYear">年份：</span>
+                            <input id="commuteHolidayYear" type="number" min="2000" max="2100" style="width:100px;">
+                        </label>
+                        <button class="secondary" type="button" onclick="addChinaHolidayTemplate()" data-i18n-text="adminCommuteHolidayTemplateBtn">添加中国法定节假日模板</button>
+                    </div>
+                </div>
+                <div style="color:#666;margin-top:6px;" data-i18n-text="adminCommuteHolidayTemplateTip">说明：该模板仅包含固定日期节假日（元旦/劳动节/国庆节 1-3），春节等农历节日请手动添加。</div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px;">
+                    <label><span data-i18n-text="holidaySpringStart">春节开始日期</span>
+                        <input id="tmplSpringStart" type="date">
+                    </label>
+                    <label><span data-i18n-text="holidaySpringDays">春节天数</span>
+                        <input id="tmplSpringDays" type="number" min="1" max="30" value="7" style="width:120px;">
+                    </label>
+                    <label><span data-i18n-text="holidayTypeNewYearsEve">除夕</span>
+                        <input id="tmplEve" type="date">
+                    </label>
+                    <label><span data-i18n-text="holidayTypeQingming">清明节</span>
+                        <input id="tmplQingming" type="date">
+                    </label>
+                    <label><span data-i18n-text="holidayTypeDragonBoat">端午节</span>
+                        <input id="tmplDragon" type="date">
+                    </label>
+                    <label><span data-i18n-text="holidayTypeMidAutumn">中秋节</span>
+                        <input id="tmplMidAutumn" type="date">
+                    </label>
+                </div>
+            </div>
+            <table id="commuteHolidayTable">
+                <thead>
+                <tr>
+                    <th data-i18n-text="adminCommuteHolidayDate">日期</th>
+                    <th data-i18n-text="adminCommuteHolidayName">名称</th>
+                    <th data-i18n-text="colActions">操作</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+
+            <h3 style="margin-top:20px;" data-i18n-text="adminCommuteAbnormalTitle">异常员工管理</h3>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                <label><span data-i18n-text="adminCommuteAbnormalDaysLabel">连续未签到（工作日）阈值：</span>
+                    <input id="commuteAbnormalDays" type="number" min="1" max="60" value="5" style="width:80px;">
+                </label>
+                <button class="edit" type="button" onclick="loadCommuteAbnormal()" data-i18n-text="adminCommuteBtnRefresh">刷新</button>
+            </div>
+            <table id="commuteAbnormalTable">
+                <thead>
+                <tr>
+                    <th data-i18n-text="adminCommuteThEmployee">员工</th>
+                    <th data-i18n-text="adminCommuteAbnormalThStreak">连续未签到</th>
+                    <th data-i18n-text="adminCommuteAbnormalThLastCheckin">最近签到</th>
+                    <th data-i18n-text="adminCommuteAbnormalThLastGood">最近正常日</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <!-- 系统设置（占位） -->
+        <div id="settings" class="section" style="display:none;">
+            <h2 data-i18n-text="systemSettingsTitle">系统管理模块</h2>
+
+            <h3 data-i18n-text="permissionsTitle">权限管理</h3>
+            <p style="color:#666;margin:6px 0;" data-i18n-text="permissionsDesc">仅超级管理员可修改。选择后点击保存。</p>
+            <table id="permTable" style="margin-top:8px;">
+                <thead>
+                    <tr>
+                        <th data-i18n-text="colRole">角色</th>
+                        <th data-i18n-text="permPersonnelColumn">人员管理</th>
+                        <th data-i18n-text="permProductsColumn">产品管理</th>
+                        <th data-i18n-text="permStatsColumn">统计</th>
+                        <th data-i18n-text="permDataColumn">数据管理</th>
+                        <th data-i18n-text="permOrdersColumn">订单管理</th>
+                        <th data-i18n-text="permCommuteColumn">通勤管理</th>
+                        <th data-i18n-text="permSystemColumn">系统管理</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <button class="edit" onclick="savePermissions()" style="margin-top:8px;" data-i18n-text="permissionsSaveBtn">保存权限配置</button>
+
+            <h3 style="margin-top:20px;" data-i18n-text="logsTitle">操作日志</h3>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                <label><span data-i18n-text="logsPerPageLabel">每页数量</span>
+                    <input id="logLimit" type="number" min="10" max="200" value="50" style="width:80px;">
+                </label>
+                <label><span data-i18n-text="logsOffsetLabel">偏移</span>
+                    <input id="logOffset" type="number" min="0" value="0" style="width:80px;">
+                </label>
+                <button class="edit" onclick="loadLogs()" data-i18n-text="logsRefreshBtn">刷新日志</button>
+                <button class="delete" type="button" onclick="clearAdminLogs()" data-i18n-text="logsClearBtn">删除日志</button>
+            </div>
+            <table id="logTable" style="margin-top:10px;">
+                <thead><tr><th data-i18n-text="colId">ID</th><th data-i18n-text="colUser">用户</th><th data-i18n-text="logActionColumn">动作</th><th data-i18n-text="logDetailColumn">详情</th><th data-i18n-text="colIp">IP</th><th data-i18n-text="colTime">时间</th></tr></thead>
+                <tbody></tbody>
+            </table>
+
+            <h3 style="margin-top:20px;" data-i18n-text="securityTitle">安全设置</h3>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
+                <label><span data-i18n-text="secMinPwdLabel">最小密码长度</span>
+                    <input id="secMinPwd" type="number" min="4" value="6" style="width:100%;">
+                </label>
+                <label><span data-i18n-text="secMaxAttemptsLabel">最大登录失败次数</span>
+                    <input id="secMaxAttempts" type="number" min="1" value="5" style="width:100%;">
+                </label>
+                <label><span data-i18n-text="secLockMinutesLabel">锁定分钟数</span>
+                    <input id="secLockMinutes" type="number" min="1" value="10" style="width:100%;">
+                </label>
+                <label><span data-i18n-text="secWhitelistLabel">IP 白名单（逗号分隔）</span>
+                    <input id="secWhitelist" type="text" placeholder="如 127.0.0.1, 10.0.0.2" data-i18n-placeholder="secWhitelistPlaceholder" style="width:100%;">
+                </label>
+            </div>
+            <button class="edit" onclick="saveSecurity()" style="margin-top:8px;" data-i18n-text="securitySaveBtn">保存安全设置</button>
+
+            <h3 style="margin-top:20px;" data-i18n-text="debugModeTitle">调试模式</h3>
+            <div class="placeholder" style="margin-top:8px;">
+                <label style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <input id="debugModeToggle" type="checkbox" />
+                    <span data-i18n-text="debugModeLabel">启用调试模式（仅显示更多信息，不切换权限）</span>
+                </label>
+                <p style="margin:8px 0 0;color:#666;" data-i18n-text="debugModeDesc">开启后仅在本页面显示更多调试信息，不会切换账号与权限。</p>
+                <p style="margin:6px 0 0;color:#999;" id="debugModeStatus"></p>
+            </div>
+
+            <h3 style="margin-top:20px;" data-i18n-text="systemInfoTitle">系统信息</h3>
+            <div class="placeholder" id="systemInfoBox">
+                <p data-i18n-text="systemInfoLoading">加载中...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal 弹窗 -->
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <h3 id="modalTitle"></h3>
+        <input type="text" id="modalInputTitle" placeholder="标题">
+        <textarea id="modalInputDesc" placeholder="文案"></textarea>
+        <input type="text" id="modalInputPrice" placeholder="价格（如 199.00）">
+        <input type="text" id="modalInputRemind" placeholder="提醒谁看（可选，用户名）" list="adminRemindList">
+        <input type="file" id="modalInputImage" accept="image/*" multiple>
+        <button id="modalSaveBtn">保存</button>
+        <button onclick="closeModal()">取消</button>
+    </div>
+</div>
+
+<script src="../scripts/i18n.js"></script>
+<script>
+    const ADMIN_TRANSLATIONS = {
+        zh: {
+            adminTitle: '管理员后台',
+            backToHome: '回到主页',
+            sidebarPersonnel: '人员管理',
+            sidebarProducts: '产品管理',
+            sidebarStats: '数据统计',
+            sidebarAnnouncements: '公告管理',
+            sidebarOrders: '订单管理',
+            sidebarSettings: '系统设置',
+            usersSectionTitle: '人员管理',
+            colId: 'ID',
+            colUsername: '用户名',
+            colNickname: '昵称',
+            colEmail: '邮箱',
+            colPhone: '手机号',
+            colLevel: '等级',
+            colRole: '角色',
+            colActions: '操作',
+            addPersonnelTitle: '添加人员',
+            placeholderUsername: '用户名',
+            placeholderNickname: '昵称',
+            placeholderEmail: '邮箱',
+            placeholderPhone: '手机号',
+            placeholderInitialPassword: '初始密码',
+            roleUser: '普通用户',
+            roleEmployee: '员工',
+            roleAdmin: '管理员',
+            addPersonnelBtn: '添加人员',
+            levelAnomaliesTitle: '等级异常用户（近7天）',
+            labelDaysRange: '时间范围（天）：',
+            labelDelta: '异常阈值：',
+            refreshBtn: '刷新',
+            exportCsvBtn: '导出 CSV',
+            exportXlsxBtn: '导出 XLSX',
+            colUser: '用户',
+            colChange: '变更',
+            colReason: '原因',
+            colTime: '时间',
+            permPersonnelColumn: '人员管理',
+            permProductsColumn: '产品管理',
+            permStatsColumn: '统计',
+            permDataColumn: '数据管理',
+            permSystemColumn: '系统管理',
+            productsSectionTitle: '主页已展示产品',
+            colTitle: '标题',
+            colDescription: '文案',
+            colPrice: '价格',
+            colRemind: '提醒谁看',
+            colImage: '图片',
+            addProductSectionTitle: '添加新产品',
+            placeholderProductTitle: '标题',
+            placeholderProductDescription: '文案',
+            placeholderProductPrice: '价格（如 199.00）',
+            placeholderRemindTo: '提醒谁看（可选，用户名）',
+            addProductBtn: '添加产品',
+            commentsSectionTitle: '评论管理',
+            colProduct: '产品',
+            colRating: '评分',
+            colContent: '内容',
+            dataModuleTitle: '数据管理模块',
+            statRegisteredUsers: '注册用户数',
+            statProducts: '产品总数',
+            statTodayUsers: '今日新增用户',
+            statTodayProducts: '今日新增产品',
+            trendSectionTitle: '近7天趋势',
+            exportSectionTitle: '数据导出',
+            exportUsersCsvBtn: '导出用户 CSV',
+            exportProductsCsvBtn: '导出产品 CSV',
+            exportUsersXlsxBtn: '导出用户 XLSX',
+            exportProductsXlsxBtn: '导出产品 XLSX',
+            backupSectionTitle: '备份与恢复（仅超级管理员）',
+            backupBtn: '下载数据库备份',
+            restoreBtn: '上传恢复',
+            announcementsSectionTitle: '公告管理',
+            publishAnnouncementTitle: '发布公告',
+            placeholderAnnouncementTitle: '标题',
+            placeholderAnnouncementContent: '内容',
+            announceStatusShow: '显示',
+            announceStatusHide: '隐藏',
+            publishAnnouncementBtn: '发布公告',
+            ordersSectionTitle: '订单管理',
+            refreshOrdersBtn: '刷新订单',
+            colName: '订单名称',
+            colBuyer: '购买人',
+            colMeetingType: '面谈/线上',
+            colSignedTime: '签订时间',
+            colClosed: '是否截至',
+            colDeadline: '截止时间',
+            newOrderTitle: '新建订单',
+            orderNameLabel: '订单名称',
+            orderNamePlaceholder: '必填',
+            orderBuyerLabel: '购买人',
+            orderBuyerPlaceholder: '例如 张三',
+            orderPriceLabel: '价格（元）',
+            orderPricePlaceholder: '例如 1234.56',
+            orderMeetingLabel: '面谈 / 线上',
+            meetingOptionOffline: '面谈',
+            meetingOptionOnline: '线上',
+            orderSignedLabel: '签订时间',
+            orderClosedLabel: '是否截至',
+            orderClosedNo: '否',
+            orderClosedYes: '是',
+            orderDeadlineLabel: '截止时间',
+            orderNote: '尚未截至请保持“否”，截止时间自动记为 none，编辑时也可更新状态。',
+            orderSubmitBtn: '创建订单',
+            orderCancelBtn: '取消编辑',
+            systemSettingsTitle: '系统管理模块',
+            permissionsTitle: '权限管理',
+            permissionsDesc: '仅超级管理员可修改。选择后点击保存。',
+            permissionsSaveBtn: '保存权限配置',
+            logsTitle: '操作日志',
+            logsPerPageLabel: '每页数量',
+            logsOffsetLabel: '偏移',
+            logsRefreshBtn: '刷新日志',
+            securityTitle: '安全设置',
+            secMinPwdLabel: '最短密码长度',
+            secMaxAttemptsLabel: '连续失败次数',
+            secLockMinutesLabel: '锁定分钟',
+            secWhitelistLabel: 'IP 白名单（逗号分隔）',
+            securitySaveBtn: '保存安全设置',
+            debugModeTitle: '调试模式',
+            debugModeLabel: '启用调试模式（仅显示更多信息，不切换权限）',
+            debugModeDesc: '开启后仅在本页面显示更多调试信息，不会切换账号与权限。',
+            debugModeStatusOn: '调试模式：已开启',
+            debugModeStatusOff: '调试模式：已关闭',
+            debugInfoTitle: '调试信息',
+            debugInfoRawJson: '原始数据：',
+            systemInfoTitle: '系统信息',
+            systemInfoLoading: '加载中...'
+        },
+        en: {
+            adminTitle: 'Admin dashboard',
+            backToHome: 'Back to home',
+            sidebarPersonnel: 'Personnel',
+            sidebarProducts: 'Products',
+            sidebarStats: 'Statistics',
+            sidebarAnnouncements: 'Announcements',
+            sidebarOrders: 'Orders',
+            sidebarSettings: 'System',
+            usersSectionTitle: 'Personnel management',
+            colId: 'ID',
+            colUsername: 'Username',
+            colNickname: 'Nickname',
+            colEmail: 'Email',
+            colPhone: 'Phone',
+            colLevel: 'Level',
+            colRole: 'Role',
+            colActions: 'Actions',
+            addPersonnelTitle: 'Add personnel',
+            placeholderUsername: 'Username',
+            placeholderNickname: 'Nickname',
+            placeholderEmail: 'Email',
+            placeholderPhone: 'Phone',
+            placeholderInitialPassword: 'Initial password',
+            roleUser: 'User',
+            roleEmployee: 'Employee',
+            roleAdmin: 'Administrator',
+            addPersonnelBtn: 'Add personnel',
+            levelAnomaliesTitle: 'Level anomalies (7 days)',
+            labelDaysRange: 'Time range (days):',
+            labelDelta: 'Anomaly threshold:',
+            refreshBtn: 'Refresh',
+            exportCsvBtn: 'Export CSV',
+            exportXlsxBtn: 'Export XLSX',
+            colUser: 'User',
+            colChange: 'Change',
+            colReason: 'Reason',
+            colTime: 'Time',
+            permPersonnelColumn: 'Personnel management',
+            permProductsColumn: 'Product management',
+            permStatsColumn: 'Statistics',
+            permDataColumn: 'Data management',
+            permSystemColumn: 'System management',
+            productsSectionTitle: 'Products on homepage',
+            colTitle: 'Title',
+            colDescription: 'Description',
+            colPrice: 'Price',
+            colRemind: 'Remind',
+            colImage: 'Image',
+            addProductSectionTitle: 'Add new product',
+            placeholderProductTitle: 'Product title',
+            placeholderProductDescription: 'Description',
+            placeholderProductPrice: 'Price (e.g., 199.00)',
+            placeholderRemindTo: 'Remind who (optional)',
+            addProductBtn: 'Add product',
+            commentsSectionTitle: 'Comments',
+            colProduct: 'Product',
+            colRating: 'Rating',
+            colContent: 'Content',
+            dataModuleTitle: 'Data management',
+            statRegisteredUsers: 'Registered users',
+            statProducts: 'Total products',
+            statTodayUsers: 'Today\'s users',
+            statTodayProducts: 'Today\'s products',
+            trendSectionTitle: '7-day trend',
+            exportSectionTitle: 'Data export',
+            exportUsersCsvBtn: 'Export users CSV',
+            exportProductsCsvBtn: 'Export products CSV',
+            exportUsersXlsxBtn: 'Export users XLSX',
+            exportProductsXlsxBtn: 'Export products XLSX',
+            backupSectionTitle: 'Backup & restore',
+            backupBtn: 'Download DB backup',
+            restoreBtn: 'Upload restore',
+            announcementsSectionTitle: 'Announcement management',
+            publishAnnouncementTitle: 'Post announcement',
+            placeholderAnnouncementTitle: 'Title',
+            placeholderAnnouncementContent: 'Content',
+            announceStatusShow: 'Show',
+            announceStatusHide: 'Hide',
+            publishAnnouncementBtn: 'Publish announcement',
+            ordersSectionTitle: 'Order management',
+            refreshOrdersBtn: 'Refresh orders',
+            colName: 'Name',
+            colBuyer: 'Buyer',
+            colMeetingType: 'Meeting type',
+            colSignedTime: 'Signed time',
+            colClosed: 'Closed',
+            colDeadline: 'Deadline',
+            newOrderTitle: 'Create order',
+            orderNameLabel: 'Order name',
+            orderNamePlaceholder: 'Required',
+            orderBuyerLabel: 'Buyer',
+            orderBuyerPlaceholder: 'e.g. Jane Doe',
+            orderPriceLabel: 'Price (RMB)',
+            orderPricePlaceholder: 'e.g. 1234.56',
+            orderMeetingLabel: 'Meeting type',
+            meetingOptionOffline: 'Offline',
+            meetingOptionOnline: 'Online',
+            orderSignedLabel: 'Signed time',
+            orderClosedLabel: 'Closed',
+            orderClosedNo: 'No',
+            orderClosedYes: 'Yes',
+            orderDeadlineLabel: 'Deadline',
+            orderNote: 'Keep “No” until closed; deadline defaults to none.',
+            orderSubmitBtn: 'Create order',
+            orderCancelBtn: 'Cancel',
+            systemSettingsTitle: 'System management',
+            permissionsTitle: 'Permissions',
+            permissionsDesc: 'Only super admins can edit. Choose and save.',
+            permissionsSaveBtn: 'Save permissions',
+            logsTitle: 'Operation logs',
+            logsPerPageLabel: 'Per-page',
+            logsOffsetLabel: 'Offset',
+            logsRefreshBtn: 'Refresh logs',
+            securityTitle: 'Security settings',
+            secMinPwdLabel: 'Min password length',
+            secMaxAttemptsLabel: 'Max failed attempts',
+            secLockMinutesLabel: 'Lock minutes',
+            secWhitelistLabel: 'IP whitelist (comma separated)',
+            securitySaveBtn: 'Save security',
+            debugModeTitle: 'Debug mode',
+            debugModeLabel: 'Enable debug mode (show more info only; no permission switching)',
+            debugModeDesc: 'When enabled, this page shows extra debug info only. It will not switch accounts or permissions.',
+            debugModeStatusOn: 'Debug mode: ON',
+            debugModeStatusOff: 'Debug mode: OFF',
+            debugInfoTitle: 'Debug info',
+            debugInfoRawJson: 'Raw data:',
+            systemInfoTitle: 'System info',
+            systemInfoLoading: 'Loading...'
+        }
+    };
+    if (window.appI18n) {
+        appI18n.registerTranslations(ADMIN_TRANSLATIONS);
+        let storedLang = null;
+        try {
+            storedLang = localStorage.getItem('appLang');
+        } catch (err) {
+            /* ignore */
+        }
+        if (storedLang) {
+            appI18n.setLanguage(storedLang, { skipToggleUpdate: true });
+        }
+        appI18n.initLanguageToggle();
+        appI18n.translatePage();
+        document.addEventListener('appLanguageChange', () => {
+            appI18n.translatePage();
+            const settings = document.getElementById('settings');
+            if (settings && settings.style.display !== 'none') {
+                if (typeof loadPermissions === 'function') loadPermissions();
+                if (typeof loadLogs === 'function') loadLogs();
+            }
+            const commute = document.getElementById('commute');
+            if (commute && commute.style.display !== 'none') {
+                if (typeof loadCommuteAll === 'function') loadCommuteAll();
+            }
+        });
+    }
+
+    function initThemeToggle(){
+        const btn = document.getElementById('themeToggleBtn');
+        if (!btn) return;
+        const key = 'appTheme';
+        const getTheme = () => {
+            try { return localStorage.getItem(key) || 'light'; } catch { return 'light'; }
+        };
+        const updateThemeButton = theme => {
+            const translateKey = window.appI18n ? appI18n.translateKey : (k, f) => (f || '');
+            const nextLabel = theme === 'dark'
+                ? translateKey('themeToggleOff', '浅色模式')
+                : translateKey('themeToggleOn', '深色模式');
+            btn.textContent = nextLabel;
+            btn.classList.toggle('active', theme === 'dark');
+        };
+        const setTheme = theme => {
+            document.documentElement.dataset.theme = theme;
+            try { localStorage.setItem(key, theme); } catch (err) {}
+            updateThemeButton(theme);
+        };
+        btn.addEventListener('click', () => {
+            const next = getTheme() === 'dark' ? 'light' : 'dark';
+            setTheme(next);
+        });
+        document.addEventListener('appLanguageChange', () => updateThemeButton(getTheme()));
+        setTheme(getTheme());
+    }
+</script>
+<script>
+    function showSection(name){
+        document.querySelectorAll('.section').forEach(s=>s.style.display='none');
+        document.getElementById(name).style.display='block';
+        if (location.hash !== `#${name}`) {
+            history.replaceState(null, '', `#${name}`);
+        }
+        if (name === 'settings') {
+            applyAdminDebugModeUI();
+            loadPermissions();
+            loadLogs();
+            loadSecurity();
+            loadSystemInfo();
+        }
+        if (name === 'announcements') {
+            loadAnnouncements();
+        }
+        if (name === 'orders') {
+            loadAdminOrders();
+        }
+        if (name === 'commute') {
+            loadCommuteAll();
+        }
+    }
+
+    async function loadUsers(){
+        const tbody = document.querySelector('#userTable tbody');
+        tbody.innerHTML='';
+        const translateKey = window.appI18n ? appI18n.translateKey : (key, fallback) => (fallback || '');
+        const resp = await fetch('/admin/getUsers');
+        const users = await resp.json();
+        const me = await fetch('/my', { credentials:'include' }).then(r=>r.json()).catch(()=>({}));
+        const canDelete = me && me.role === 'super_admin';
+        const canEditLevel = me && me.role === 'super_admin';
+        const roleSelect = document.getElementById('userRoleSelect');
+        if (roleSelect) {
+            roleSelect.style.display = 'none';
+            Array.from(roleSelect.options).forEach(o => (o.disabled = false));
+            if (me && me.role === 'super_admin') {
+                roleSelect.style.display = 'block';
+                roleSelect.value = 'user';
+            } else if (me && me.role === 'admin') {
+                roleSelect.style.display = 'block';
+                roleSelect.value = 'employee';
+                const adminOption = roleSelect.querySelector('option[value="admin"]');
+                if (adminOption) adminOption.disabled = true;
+            } else {
+                roleSelect.value = 'user';
+            }
+        }
+
+        if (!Array.isArray(users)) return;
+        users.forEach(u=>{
+            const tr=document.createElement('tr');
+            const deleteBtn = canDelete ? `<button class="delete" onclick="deleteUser(${u.id})">${translateKey('deleteBtn','删除')}</button>` : '';
+            const levelBtn = canEditLevel ? `<button class="edit" onclick="editUserLevel(${u.id}, ${u.level || 0})">${translateKey('editLevelBtn','修改等级')}</button>` : '';
+            const actionHtml = `${levelBtn} ${deleteBtn}`.trim();
+            tr.innerHTML=`<td>${u.id}</td><td>${u.username}</td><td>${u.nickname || ''}</td><td>${u.email || ''}</td><td>${u.phone || ''}</td><td>${u.level ?? 0}</td><td>${u.role}</td><td>${actionHtml}</td>`;
+            tbody.appendChild(tr);
+        });
+    }
+
+    let currentEditId=null;
+    function openModal(action,id,title='',desc='',price='',remind=''){
+        currentEditId=id;
+        document.getElementById('modalTitle').innerText=
+            action==='editTitle' ? '修改标题' :
+            action==='editDescription' ? '修改文案' :
+            action==='editPrice' ? '修改价格' :
+            action==='editRemind' ? '修改提醒' : '修改图片';
+        document.getElementById('modalInputTitle').style.display=action==='editTitle'?'block':'none';
+        document.getElementById('modalInputDesc').style.display=action==='editDescription'?'block':'none';
+        document.getElementById('modalInputPrice').style.display=action==='editPrice'?'block':'none';
+        document.getElementById('modalInputRemind').style.display=action==='editRemind'?'block':'none';
+        document.getElementById('modalInputImage').style.display=action==='editImage'?'block':'none';
+        document.getElementById('modalInputTitle').value=title;
+        document.getElementById('modalInputDesc').value=desc;
+        document.getElementById('modalInputPrice').value=price;
+        document.getElementById('modalInputRemind').value=remind;
+        document.getElementById('modal').style.display='flex';
+    }
+    function closeModal(){document.getElementById('modal').style.display='none';}
+
+    async function loadProducts(){
+        const tbody=document.querySelector('#productTable tbody');
+        tbody.innerHTML='';
+        const resp=await fetch('/admin/getProducts');
+        const products=await resp.json();
+        products.forEach(p=>{
+            const tr=document.createElement('tr');
+            const priceNum = Number(p.price);
+            const priceText = Number.isFinite(priceNum) && priceNum > 0 ? priceNum.toFixed(2) : '面议';
+            tr.innerHTML=`<td>${p.id}</td><td>${p.title}</td><td>${p.description}</td><td>${priceText}</td><td>${p.remind_to || ''}</td>
+            <td>${p.image?'<img class="product-img" src="'+p.image+'">':''}</td>
+            <td>
+            <button class="edit" onclick="openModal('editTitle',${p.id},'${p.title}')">修改标题</button>
+            <button class="edit" onclick="openModal('editDescription',${p.id},'','${p.description}')">修改文案</button>
+            <button class="edit" onclick="openModal('editPrice',${p.id},'','','${p.price ?? ''}')">修改价格</button>
+            <button class="edit" onclick="openModal('editRemind',${p.id},'','','','${p.remind_to || ''}')">修改提醒</button>
+            <button class="edit" onclick="openModal('editImage',${p.id})">修改图片</button>
+            <button class="top" onclick="topProduct(${p.id})">置顶</button>
+            <button class="delete" onclick="deleteProduct(${p.id})">删除</button>
+            </td>`;
+            tbody.appendChild(tr);
+        });
+    }
+
+    async function loadComments(){
+        const tbody = document.querySelector('#commentTable tbody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        const resp = await fetch('/admin/getComments');
+        const rows = await resp.json();
+        if (!Array.isArray(rows) || rows.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="color:#999;">暂无评论</td></tr>';
+            return;
+        }
+        rows.forEach(c => {
+            const name = c.nickname || c.username || '';
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>${c.id}</td><td>${c.product_title || ''}</td><td>${name}</td><td>${c.rating || ''}</td><td>${c.remind_to || ''}</td><td>${c.content || ''}</td><td>${c.created_at || ''}</td>`;
+            tbody.appendChild(tr);
+        });
+    }
+
+    async function loadAnnouncements(){
+        const tbody = document.querySelector('#announcementTable tbody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        const translateKey = window.appI18n ? appI18n.translateKey : (key, fallback) => (fallback || '');
+        const rows = await fetch('/admin/getAnnouncements').then(r=>r.json()).catch(()=>[]);
+        if (!Array.isArray(rows) || rows.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="color:#999;">暂无公告</td></tr>';
+            return;
+        }
+        const cache = (window.announcementCache = window.announcementCache || new Map());
+        cache.clear();
+        rows.forEach(a => {
+            cache.set(a.id, a);
+            const tr = document.createElement('tr');
+            const statusText = a.status === 'inactive'
+                ? translateKey('announceStatusHide','隐藏')
+                : translateKey('announceStatusShow','显示');
+            tr.innerHTML = `<td>${a.id}</td><td>${a.title}</td><td>${a.content || ''}</td><td>${statusText}</td><td>${a.created_at || ''}</td>
+            <td>
+                <button class="edit" data-action="edit" data-id="${a.id}">${translateKey('editBtn','修改')}</button>
+                <button class="delete" data-action="delete" data-id="${a.id}">${translateKey('deleteBtn','删除')}</button>
+            </td>`;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // ================== 管理订单 ==================
+    const adminOrderForm = document.getElementById('adminOrderForm');
+    const adminOrderMessage = document.getElementById('adminOrderMessage');
+    const adminOrderTitle = document.getElementById('adminOrderFormTitle');
+    const adminOrderSubmitBtn = document.getElementById('adminOrderSubmitBtn');
+    const adminOrderCancelBtn = document.getElementById('adminOrderCancelBtn');
+    const adminOrderRefreshBtn = document.getElementById('adminOrderRefreshBtn');
+    let adminEditingOrderId = null;
+
+    function adminEscapeHtml(text){
+        if (!text) return '';
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+
+    function adminFormatPrice(value){
+        const num = Number(value);
+        return Number.isFinite(num) ? `￥${num.toFixed(2)}` : '-';
+    }
+
+    function adminFormatDatetime(value){
+        if (!value) return '-';
+        if (value === 'none') return 'none';
+        return value.replace('T', ' ').replace('Z', '');
+    }
+
+    function adminToLocalDatetime(value){
+        if (!value) return '';
+        let normalized = value.replace('Z', '');
+        if (normalized.includes(' ')) normalized = normalized.replace(' ', 'T');
+        if (normalized.length > 16) normalized = normalized.slice(0, 16);
+        return normalized;
+    }
+
+    async function loadAdminOrders(){
+        const tbody = document.querySelector('#adminOrderTable tbody');
+        if (!tbody) return;
+        tbody.innerHTML = '<tr><td colspan="9" style="color:#999;">加载中...</td></tr>';
+        try {
+            const res = await fetch('/api/orders', { credentials: 'include' });
+            const rows = await res.json();
+            if (!Array.isArray(rows) || rows.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" style="color:#999;">暂无订单</td></tr>';
+                return;
+            }
+            tbody.innerHTML = '';
+            rows.forEach(order => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${order.id}</td>
+                    <td>${adminEscapeHtml(order.name)}</td>
+                    <td>${adminEscapeHtml(order.buyer || '-')}</td>
+                    <td>${adminFormatPrice(order.price)}</td>
+                    <td>${adminEscapeHtml(order.meeting_type || '-')}</td>
+                    <td>${adminFormatDatetime(order.signed_at)}</td>
+                    <td>${order.is_closed ? '是' : '否'}</td>
+                    <td>${order.deadline && order.deadline !== 'none' ? adminFormatDatetime(order.deadline) : 'none'}</td>
+                    <td>
+                        <button class="edit" type="button" data-id="${order.id}">编辑</button>
+                        <button class="delete" type="button" data-id="${order.id}">删除</button>
+                    </td>
+                `;
+                tr.querySelector('button.edit').addEventListener('click', () => fillAdminOrderForm(order));
+                tr.querySelector('button.delete').addEventListener('click', () => deleteAdminOrder(order.id));
+                tbody.appendChild(tr);
+            });
+        } catch (err) {
+            console.error(err);
+            tbody.innerHTML = '<tr><td colspan="9" style="color:#999;">加载失败</td></tr>';
+        }
+    }
+
+    function fillAdminOrderForm(order){
+        adminEditingOrderId = order.id;
+        adminOrderForm.elements['name'].value = order.name || '';
+        adminOrderForm.elements['buyer'].value = order.buyer || '';
+        adminOrderForm.elements['price'].value = order.price ?? '';
+        adminOrderForm.elements['meeting_type'].value = order.meeting_type || '面谈';
+        adminOrderForm.elements['signed_time'].value = adminToLocalDatetime(order.signed_at);
+        adminOrderForm.elements['is_closed'].value = Number(order.is_closed) ? '1' : '0';
+        adminOrderForm.elements['deadline'].value = order.deadline && order.deadline !== 'none' ? adminToLocalDatetime(order.deadline) : '';
+        adminOrderSubmitBtn.innerText = '保存修改';
+        adminOrderCancelBtn.style.display = 'inline-flex';
+        adminOrderTitle.innerText = '编辑订单';
+    }
+
+    function resetAdminOrderForm(){
+        adminEditingOrderId = null;
+        adminOrderForm.reset();
+        adminOrderSubmitBtn.innerText = '创建订单';
+        adminOrderCancelBtn.style.display = 'none';
+        adminOrderTitle.innerText = '新建订单';
+        adminOrderMessage.textContent = '';
+        adminOrderMessage.className = 'message';
+    }
+
+    adminOrderForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(adminOrderForm);
+        const payload = {
+            name: formData.get('name'),
+            buyer: formData.get('buyer'),
+            price: formData.get('price'),
+            meeting_type: formData.get('meeting_type'),
+            signed_time: formData.get('signed_time'),
+            is_closed: formData.get('is_closed'),
+            deadline: formData.get('deadline')
+        };
+        if (adminEditingOrderId) payload.id = adminEditingOrderId;
+        const url = adminEditingOrderId ? '/api/orders/update' : '/api/orders';
+        try {
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (!data.success) throw new Error(data.message || '操作失败');
+            adminOrderMessage.textContent = data.message || '操作成功';
+            adminOrderMessage.className = 'message success';
+            resetAdminOrderForm();
+            loadAdminOrders();
+        } catch (err) {
+            adminOrderMessage.textContent = err.message || '操作失败';
+            adminOrderMessage.className = 'message error';
+        }
+    });
+
+    adminOrderCancelBtn?.addEventListener('click', resetAdminOrderForm);
+    adminOrderRefreshBtn?.addEventListener('click', loadAdminOrders);
+
+    async function deleteAdminOrder(id){
+        if (!confirm('确认删除该订单吗？')) return;
+        try {
+            const res = await fetch('/api/orders/delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ id })
+            });
+            const data = await res.json();
+            if (!data.success) throw new Error(data.message || '删除失败');
+            adminOrderMessage.textContent = data.message || '删除成功';
+            adminOrderMessage.className = 'message success';
+            resetAdminOrderForm();
+            loadAdminOrders();
+        } catch (err) {
+            adminOrderMessage.textContent = err.message || '删除失败';
+            adminOrderMessage.className = 'message error';
+        }
+    }
+
+    function openAnnouncementEdit(id){
+        const cache = window.announcementCache || new Map();
+        const item = cache.get(id) || {};
+        const newTitle = prompt('标题', item.title || '');
+        if (newTitle === null) return;
+        const newContent = prompt('内容', item.content || '');
+        if (newContent === null) return;
+        const newStatus = confirm('是否显示该公告？') ? 'active' : 'inactive';
+        fetch('/admin/editAnnouncement',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({ id, title: newTitle, content: newContent, status: newStatus })
+        }).then(r=>r.json()).then(res=>{ alert(res.message); loadAnnouncements(); });
+    }
+
+    function deleteAnnouncement(id){
+        if (!confirm('确认删除该公告吗？')) return;
+        fetch('/admin/deleteAnnouncement',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({ id })
+        }).then(r=>r.json()).then(res=>{ alert(res.message); loadAnnouncements(); });
+    }
+
+    async function loadStats(){
+        const resp = await fetch('/admin/stats');
+        const data = await resp.json();
+        if (data.error) return;
+        document.getElementById('statTotalUsers').innerText = data.totalUsers ?? 0;
+        document.getElementById('statTotalProducts').innerText = data.totalProducts ?? 0;
+        document.getElementById('statTodayUsers').innerText = data.todayUsers ?? 0;
+        document.getElementById('statTodayProducts').innerText = data.todayProducts ?? 0;
+    }
+
+    async function loadTrend(){
+        const resp = await fetch('/admin/stats/trend');
+        const data = await resp.json();
+        if (data.error) return;
+        drawTrendChart(data.days || [], data.users || [], data.products || []);
+    }
+
+    function drawTrendChart(labels, users, products){
+        const canvas = document.getElementById('trendChart');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const padding = { left: 50, right: 20, top: 20, bottom: 40 };
+        const chartW = w - padding.left - padding.right;
+        const chartH = h - padding.top - padding.bottom;
+
+        const maxVal = Math.max(1, ...users, ...products);
+
+        // 轴
+        ctx.strokeStyle = '#ccc';
+        ctx.beginPath();
+        ctx.moveTo(padding.left, padding.top);
+        ctx.lineTo(padding.left, h - padding.bottom);
+        ctx.lineTo(w - padding.right, h - padding.bottom);
+        ctx.stroke();
+
+        // Y刻度
+        ctx.fillStyle = '#666';
+        ctx.font = '12px Microsoft YaHei';
+        for (let i = 0; i <= 4; i++) {
+            const val = Math.round((maxVal * i) / 4);
+            const y = h - padding.bottom - (chartH * i) / 4;
+            ctx.fillText(String(val), 8, y + 4);
+            ctx.strokeStyle = '#eee';
+            ctx.beginPath();
+            ctx.moveTo(padding.left, y);
+            ctx.lineTo(w - padding.right, y);
+            ctx.stroke();
+        }
+
+        function plotLine(values, color){
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            values.forEach((v, i) => {
+                const x = padding.left + (chartW * i) / Math.max(1, labels.length - 1);
+                const y = h - padding.bottom - (v / maxVal) * chartH;
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+        }
+
+        plotLine(users, '#1769ff');
+        plotLine(products, '#27ae60');
+
+        // X轴标签
+        ctx.fillStyle = '#666';
+        labels.forEach((label, i) => {
+            if (i % 1 === 0) {
+                const x = padding.left + (chartW * i) / Math.max(1, labels.length - 1);
+                ctx.fillText(label.slice(5), x - 12, h - 15);
+            }
+        });
+
+        // 图例
+        ctx.fillStyle = '#1769ff';
+        ctx.fillRect(w - 170, padding.top, 12, 12);
+        ctx.fillStyle = '#333';
+        ctx.fillText('用户', w - 150, padding.top + 10);
+        ctx.fillStyle = '#27ae60';
+        ctx.fillRect(w - 120, padding.top, 12, 12);
+        ctx.fillStyle = '#333';
+        ctx.fillText('产品', w - 100, padding.top + 10);
+    }
+
+    function exportData(type){
+        const url = type === 'users' ? '/admin/export/users' : '/admin/export/products';
+        fetch(url).then(res => res.blob()).then(blob => {
+            const a = document.createElement('a');
+            const href = URL.createObjectURL(blob);
+            a.href = href;
+            a.download = type === 'users' ? 'users.csv' : 'products.csv';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(href);
+        });
+    }
+
+    function exportDataXlsx(type){
+        const url = type === 'users' ? '/admin/export/users.xlsx' : '/admin/export/products.xlsx';
+        fetch(url).then(res => res.blob()).then(blob => {
+            const a = document.createElement('a');
+            const href = URL.createObjectURL(blob);
+            a.href = href;
+            a.download = type === 'users' ? 'users.xlsx' : 'products.xlsx';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(href);
+        });
+    }
+
+    function backupDb(){
+        fetch('/admin/backup').then(res => res.blob()).then(blob => {
+            const a = document.createElement('a');
+            const href = URL.createObjectURL(blob);
+            a.href = href;
+            a.download = `mysite_backup_${Date.now()}.db`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(href);
+        });
+    }
+
+    document.getElementById('restoreForm').onsubmit=function(e){
+        e.preventDefault();
+        const form = new FormData(this);
+        fetch('/admin/restore',{method:'POST',body:form})
+            .then(r=>r.json())
+            .then(res=>{ alert(res.message || '操作完成'); });
+    };
+
+    document.getElementById('modalSaveBtn').onclick=function(){
+        const title=document.getElementById('modalInputTitle').value;
+        const desc=document.getElementById('modalInputDesc').value;
+        const price=document.getElementById('modalInputPrice').value;
+        const remind=document.getElementById('modalInputRemind').value;
+        const files=document.getElementById('modalInputImage').files;
+        const form=new FormData();
+        form.append('id',currentEditId);
+        if(title) form.append('title',title);
+        if(desc) form.append('description',desc);
+        if(price) form.append('price',price);
+        if(remind) form.append('remind_to',remind);
+        if(files.length>0) for(let i=0;i<files.length;i++) form.append('image',files[i]);
+        fetch('/admin/editProduct',{method:'POST',body:form}).then(r=>r.json()).then(res=>{ alert(res.message); closeModal(); loadProducts(); });
+    };
+
+    function deleteProduct(id){ if(confirm('确认删除该产品吗？')) fetch('/admin/deleteProduct',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}).then(r=>r.json()).then(res=>{alert(res.message);loadProducts();}); }
+    function topProduct(id){ fetch('/admin/topProduct',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}).then(r=>r.json()).then(res=>{alert(res.message);loadProducts();}); }
+
+    document.getElementById('addProductForm').onsubmit=function(e){
+        e.preventDefault();
+        const form=new FormData(this);
+        fetch('/admin/addProduct',{method:'POST',body:form}).then(r=>r.json()).then(res=>{ alert(res.message); loadProducts(); this.reset(); });
+    };
+
+    document.getElementById('addUserForm').onsubmit=function(e){
+        e.preventDefault();
+        const formData = new FormData(this);
+        const payload = {
+            username: formData.get('username'),
+            nickname: formData.get('nickname'),
+            email: formData.get('email'),
+            phone: formData.get('phone'),
+            password: formData.get('password'),
+            role: formData.get('role')
+        };
+        fetch('/admin/addUser',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify(payload)
+        }).then(r=>r.json()).then(res=>{ alert(res.message); loadUsers(); this.reset(); });
+    };
+
+    function deleteUser(id){
+        if(confirm('确认删除该用户吗？')){
+            fetch('/admin/deleteUser',{
+                method:'POST',
+                headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({id})
+            }).then(r=>r.json()).then(res=>{ alert(res.message); loadUsers(); });
+        }
+    }
+
+    function editUserLevel(id, currentLevel){
+        const val = prompt('请输入新的等级（非负整数）', String(currentLevel ?? 0));
+        if (val === null) return;
+        fetch('/admin/updateUserLevel',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({ userId: id, level: val })
+        }).then(r=>r.json()).then(res=>{ alert(res.message); loadUsers(); loadLevelAnomalies(); });
+    }
+
+    async function loadLevelAnomalies(){
+        const tbody = document.querySelector('#levelAnomalyTable tbody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        const days = document.getElementById('levelDays')?.value || 7;
+        const delta = document.getElementById('levelDelta')?.value || 5;
+        const resp = await fetch(`/admin/levelAnomalies?days=${days}&delta=${delta}`);
+        const rows = await resp.json();
+        if (!Array.isArray(rows) || rows.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="color:#999;">暂无异常记录</td></tr>';
+            return;
+        }
+        rows.forEach(r => {
+            const name = r.nickname || r.username || '用户';
+            const change = `${r.old_level} → ${r.new_level} (${r.delta > 0 ? '+' : ''}${r.delta})`;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>${name}</td><td>${r.role}</td><td>${change}</td><td>${r.reason || ''}</td><td>${r.created_at}</td>`;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function exportLevelAnomalies(type){
+        const days = document.getElementById('levelDays')?.value || 7;
+        const delta = document.getElementById('levelDelta')?.value || 5;
+        const url = type === 'xlsx'
+            ? `/admin/levelAnomalies.xlsx?days=${days}&delta=${delta}`
+            : `/admin/levelAnomalies.csv?days=${days}&delta=${delta}`;
+        fetch(url).then(res => res.blob()).then(blob => {
+            const a = document.createElement('a');
+            const href = URL.createObjectURL(blob);
+            a.href = href;
+            a.download = type === 'xlsx' ? 'level_anomalies.xlsx' : 'level_anomalies.csv';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(href);
+        });
+    }
+
+    async function loadPermissions(){
+        const tbody = document.querySelector('#permTable tbody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        const data = await fetch('/admin/rolePermissions').then(r=>r.json()).catch(()=>null) || {};
+        const roles = ['super_admin','admin','employee','user'];
+        const translate = window.appI18n ? appI18n.translateKey : () => '';
+        const modules = [
+            { key: 'users', label: '人员管理', labelKey: 'permPersonnelColumn' },
+            { key: 'products', label: '产品管理', labelKey: 'permProductsColumn' },
+            { key: 'stats', label: '统计', labelKey: 'permStatsColumn' },
+            { key: 'data', label: '数据管理', labelKey: 'permDataColumn' },
+            { key: 'orders', label: '订单管理', labelKey: 'permOrdersColumn' },
+            { key: 'commute', label: '通勤管理', labelKey: 'permCommuteColumn' },
+            { key: 'system', label: '系统管理', labelKey: 'permSystemColumn' }
+        ];
+
+        roles.forEach(role => {
+            const tr = document.createElement('tr');
+            const roleTitleKey = role === 'super_admin'
+                ? 'roleSuperAdmin'
+                : role === 'admin'
+                    ? 'roleAdmin'
+                    : role === 'employee'
+                        ? 'roleEmployee'
+                        : 'roleUserLabel';
+            const roleName = translate(roleTitleKey) || (
+                role === 'super_admin' ? '超级管理员' :
+                role === 'admin' ? '管理员' :
+                role === 'employee' ? '员工' : '普通用户'
+            );
+            let html = `<td>${roleName}</td>`;
+            modules.forEach(m => {
+                const current = data?.[role]?.[m.key] || 'none';
+            html += `<td>
+                    <select data-role="${role}" data-module="${m.key}">
+                        <option value="none"${current==='none'?' selected':''}>${translate('permOptionNone') || '无'}</option>
+                        <option value="view"${current==='view'?' selected':''}>${translate('permOptionView') || '只读'}</option>
+                        <option value="edit"${current==='edit'?' selected':''}>${translate('permOptionEdit') || '可编辑'}</option>
+                    </select>
+                </td>`;
+            });
+            tr.innerHTML = html;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function savePermissions(){
+        const selects = document.querySelectorAll('#permTable select');
+        if (!selects.length) return;
+        const payload = { super_admin:{}, admin:{}, employee:{}, user:{} };
+        selects.forEach(sel => {
+            const role = sel.dataset.role;
+            const moduleKey = sel.dataset.module;
+            if (!payload[role]) payload[role] = {};
+            payload[role][moduleKey] = sel.value;
+        });
+        fetch('/admin/rolePermissions',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify(payload)
+        }).then(r=>r.json()).then(res=>{ alert(res.message || '已保存'); });
+    }
+
+    async function loadLogs(){
+        const tbody = document.querySelector('#logTable tbody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        const translateKey = window.appI18n ? appI18n.translateKey : (key, fallback) => (fallback || '');
+        const isEn = window.appI18n ? appI18n.getLanguage() === 'en' : false;
+        const limit = document.getElementById('logLimit')?.value || 50;
+        const offset = document.getElementById('logOffset')?.value || 0;
+        const rows = await fetch(`/admin/logs?limit=${limit}&offset=${offset}`).then(r=>r.json()).catch(()=>[]);
+        if (!Array.isArray(rows) || rows.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" style="color:#999;">${translateKey('logEmpty','暂无日志')}</td></tr>`;
+            return;
+        }
+        const actionMap = {
+            add_user: '添加用户',
+            delete_user: '删除用户',
+            update_user_level: '修改等级',
+            add_product: '添加产品',
+            edit_product: '修改产品',
+            delete_product: '删除产品',
+            top_product: '置顶产品',
+            public_add_product: '前台发布产品',
+            export_users_csv: '导出用户CSV',
+            export_products_csv: '导出产品CSV',
+            export_users_xlsx: '导出用户XLSX',
+            export_products_xlsx: '导出产品XLSX',
+            export_level_anomalies_csv: '导出等级异常CSV',
+            export_level_anomalies_xlsx: '导出等级异常XLSX',
+            backup_db: '数据库备份',
+            restore_db: '数据库恢复',
+            update_permissions: '修改权限配置',
+            update_security_settings: '修改安全设置',
+            add_announcement: '发布公告',
+            edit_announcement: '修改公告',
+            delete_announcement: '删除公告'
+        };
+        function toReadableDetail(action, detail){
+            if (!detail) return '';
+            const map = {};
+            detail.split(',').forEach(part => {
+                const seg = part.trim();
+                if (!seg) return;
+                const idx = seg.indexOf('=');
+                if (idx === -1) return;
+                const key = seg.slice(0, idx).trim();
+                const val = seg.slice(idx + 1).trim();
+                map[key] = val;
+            });
+            switch (action) {
+                case 'add_user':
+                    return isEn
+                        ? `New user ${map.username || ''} (Role: ${map.role || ''})`.trim()
+                        : `新增用户 ${map.username || ''}（角色：${map.role || ''}）`.trim();
+                case 'delete_user':
+                    return isEn
+                        ? `Delete user: ${map.nickname || map.username || ''}`.trim()
+                        : `删除用户：${map.nickname || map.username || ''}`.trim();
+                case 'update_user_level': {
+                    const arrowMatch = detail.match(/(\d+)\s*->\s*(\d+)/);
+                    const from = arrowMatch ? arrowMatch[1] : '';
+                    const to = arrowMatch ? arrowMatch[2] : '';
+                    if (from && to) {
+                        return isEn
+                            ? `Update user level: UserID ${map.user_id || ''}, ${from} -> ${to}`.trim()
+                            : `调整用户等级：用户ID ${map.user_id || ''}，${from} → ${to}`.trim();
+                    }
+                    return isEn
+                        ? `Update user level: UserID ${map.user_id || ''}`.trim()
+                        : `调整用户等级：用户ID ${map.user_id || ''}`.trim();
+                }
+                case 'add_product':
+                    return isEn
+                        ? `Add product: ${map.title || ''}`.trim()
+                        : `新增产品：${map.title || ''}`.trim();
+                case 'edit_product':
+                    return isEn
+                        ? `Edit product ID: ${map.id || ''}`.trim()
+                        : `修改产品 ID：${map.id || ''}`.trim();
+                case 'delete_product':
+                    return isEn
+                        ? `Delete product ID: ${map.id || ''}`.trim()
+                        : `删除产品 ID：${map.id || ''}`.trim();
+                case 'top_product':
+                    return isEn
+                        ? `Pin product ID: ${map.id || ''}`.trim()
+                        : `置顶产品 ID：${map.id || ''}`.trim();
+                case 'public_add_product':
+                    return isEn
+                        ? `Public add product: ${map.title || ''}`.trim()
+                        : `前台发布产品：${map.title || ''}`.trim();
+                case 'export_level_anomalies_csv':
+                case 'export_level_anomalies_xlsx':
+                    return isEn
+                        ? `Export level anomalies (days: ${map.days || ''}, delta: ${map.delta || ''})`.trim()
+                        : `导出等级异常（天数：${map.days || ''}，阈值：${map.delta || ''}）`.trim();
+                case 'backup_db':
+                    return isEn
+                        ? `Backup file: ${detail}`.trim()
+                        : `备份文件：${detail}`.trim();
+                case 'restore_db':
+                    return isEn
+                        ? `Restore file: ${detail}`.trim()
+                        : `恢复文件：${detail}`.trim();
+                default:
+                    if (isEn) {
+                        return detail
+                            .replace(/username=/g, 'Username=')
+                            .replace(/nickname=/g, 'Nickname=')
+                            .replace(/role=/g, 'Role=')
+                            .replace(/user_id=/g, 'UserID=')
+                            .replace(/title=/g, 'Title=')
+                            .replace(/id=/g, 'ID=')
+                            .replace(/days=/g, 'Days=')
+                            .replace(/delta=/g, 'Delta=');
+                    }
+                    return detail
+                        .replace(/username=/g, '用户名=')
+                        .replace(/nickname=/g, '昵称=')
+                        .replace(/role=/g, '角色=')
+                        .replace(/user_id=/g, '用户ID=')
+                        .replace(/title=/g, '标题=')
+                        .replace(/id=/g, 'ID=')
+                        .replace(/days=/g, '天数=')
+                        .replace(/delta=/g, '阈值=');
+            }
+        }
+        rows.forEach(r=>{
+            const tr = document.createElement('tr');
+            const actionText = translateKey(`logAction_${r.action}`, '') || actionMap[r.action] || r.action || '';
+            const detailText = toReadableDetail(r.action, r.detail || '');
+            tr.innerHTML = `<td>${r.id}</td><td>${r.username || ''}</td><td>${actionText}</td><td>${detailText}</td><td>${r.ip || ''}</td><td>${r.created_at}</td>`;
+            tbody.appendChild(tr);
+        });
+    }
+
+    async function loadSecurity(){
+        const data = await fetch('/admin/securitySettings').then(r=>r.json()).catch(()=>null);
+        if (!data) return;
+        document.getElementById('secMinPwd').value = data.min_password_len ?? 6;
+        document.getElementById('secMaxAttempts').value = data.max_login_attempts ?? 5;
+        document.getElementById('secLockMinutes').value = data.lock_minutes ?? 10;
+        document.getElementById('secWhitelist').value = data.ip_whitelist || '';
+    }
+
+    function saveSecurity(){
+        const payload = {
+            min_password_len: document.getElementById('secMinPwd').value,
+            max_login_attempts: document.getElementById('secMaxAttempts').value,
+            lock_minutes: document.getElementById('secLockMinutes').value,
+            ip_whitelist: document.getElementById('secWhitelist').value
+        };
+        fetch('/admin/securitySettings',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify(payload)
+        }).then(r=>r.json()).then(res=>{ alert(res.message || '已保存'); });
+    }
+
+    async function loadSystemInfo(){
+        const box = document.getElementById('systemInfoBox');
+        if (!box) return;
+        const translateKey = window.appI18n ? appI18n.translateKey : (key, fallback) => (fallback || '');
+        const data = await fetch('/admin/systemInfo').then(r=>r.json()).catch(()=>null);
+        if (!data) return;
+        const mb = n => (n / 1024 / 1024).toFixed(2) + ' MB';
+        const isDebug = getAdminDebugMode();
+        const debugHtml = isDebug ? `
+            <hr style="margin:12px 0;border:none;border-top:1px dashed #ddd;" />
+            <h4>${translateKey('debugInfoTitle','调试信息')}</h4>
+            <p style="margin:6px 0;color:#666;">${translateKey('debugInfoRawJson','原始数据：')}</p>
+            <pre style="white-space:pre-wrap;background:#fafafa;border:1px solid #eee;padding:10px;border-radius:8px;overflow:auto;">${escapeHtml(JSON.stringify(data, null, 2))}</pre>
+        ` : '';
+        box.innerHTML = `
+            <h4>${translateKey('systemInfoRuntimeTitle','运行信息')}</h4>
+            <p>${translateKey('systemInfoNode','Node 版本：')}${data.node}</p>
+            <p>${translateKey('systemInfoPlatform','平台：')}${data.platform}</p>
+            <p>${translateKey('systemInfoUptime','运行时长：')}${Math.floor(data.uptime)}${translateKey('systemInfoUptimeUnit',' 秒')}</p>
+            <p>${translateKey('systemInfoDbSize','数据库大小：')}${mb(data.dbSize || 0)}</p>
+            <p>${translateKey('systemInfoMemory','内存占用：')}RSS ${mb(data.memory?.rss || 0)} / Heap ${mb(data.memory?.heapUsed || 0)}</p>
+            ${debugHtml}
+        `;
+    }
+
+    function getAdminDebugMode(){
+        try {
+            return localStorage.getItem('adminDebugMode') === '1';
+        } catch (err) {
+            return false;
+        }
+    }
+
+    function setAdminDebugMode(enabled){
+        try {
+            localStorage.setItem('adminDebugMode', enabled ? '1' : '0');
+        } catch (err) {
+            /* ignore */
+        }
+        applyAdminDebugModeUI();
+    }
+
+    function applyAdminDebugModeUI(){
+        const toggle = document.getElementById('debugModeToggle');
+        const status = document.getElementById('debugModeStatus');
+        const translateKey = window.appI18n ? appI18n.translateKey : (key, fallback) => (fallback || '');
+        const enabled = getAdminDebugMode();
+        if (toggle) toggle.checked = enabled;
+        if (status) status.textContent = enabled
+            ? (translateKey('debugModeStatusOn', '调试模式：已开启'))
+            : (translateKey('debugModeStatusOff', '调试模式：已关闭'));
+    }
+
+    function escapeHtml(value){
+        return String(value ?? '')
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#39;');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initThemeToggle();
+        const toggle = document.getElementById('debugModeToggle');
+        if (toggle) {
+            toggle.addEventListener('change', () => {
+                setAdminDebugMode(Boolean(toggle.checked));
+                loadSystemInfo();
+            });
+        }
+        applyAdminDebugModeUI();
+    });
+
+    async function clearAdminLogs(){
+        const translateKey = window.appI18n ? appI18n.translateKey : (key, fallback) => (fallback || '');
+        const pwd = prompt(translateKey('logsClearPrompt', '请输入管理员密码以确认删除日志：'));
+        if (pwd === null) return;
+        const password = String(pwd || '').trim();
+        if (!password) {
+            alert(translateKey('logsClearEmptyPassword', '密码不能为空'));
+            return;
+        }
+        const ok = confirm(translateKey('logsClearConfirm', '确认删除全部日志？此操作不可恢复。'));
+        if (!ok) return;
+        try {
+            const res = await fetch('/admin/logs/clear', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password })
+            });
+            const data = await res.json().catch(()=>({}));
+            if (!res.ok || !data.success) {
+                alert(data.message || translateKey('logsClearFail', '删除失败'));
+                return;
+            }
+            alert(translateKey('logsClearSuccess', '日志已删除'));
+            loadLogs();
+        } catch (err) {
+            alert(translateKey('logsClearFail', '删除失败'));
+        }
+    }
+
+    // ================== 通勤管理 ==================
+    function commuteTranslate(key, fallback){
+        return window.appI18n ? appI18n.translateKey(key, fallback || '') : (fallback || '');
+    }
+
+    function translateCommuteServerMessage(msg){
+        const text = String(msg || '').trim();
+        if (!text) return '';
+        const isEn = window.appI18n && appI18n.getLanguage && appI18n.getLanguage() === 'en';
+        if (!isEn) return text;
+        const map = {
+            '缺少管理员': 'commuteErrMissingAdmin',
+            '日期不合法': 'commuteErrInvalidDate',
+            '时间不完整': 'commuteErrIncompleteTime',
+            '时间不合法': 'commuteErrInvalidTime',
+            '原因不能为空': 'commuteErrReasonEmpty',
+            '无权审批': 'empOrdersMsgNoAccess',
+            '权限不足': 'empOrdersMsgNoAccess',
+            '未登录': 'empOrdersMsgNoAccess'
+        };
+        const key = map[text];
+        return key ? commuteTranslate(key, text) : text;
+    }
+
+    function commuteEscape(text){
+        if (!text) return '';
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+
+    function getCommuteMonth(){
+        const el = document.getElementById('commuteAdminMonth');
+        const raw = el ? String(el.value || '').trim() : '';
+        if (/^\d{4}-\d{2}$/.test(raw)) return raw;
+        const now = new Date();
+        const m = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+        if (el) el.value = m;
+        return m;
+    }
+
+    async function loadCommuteAll(){
+        await Promise.all([
+            loadCommuteOverview(),
+            loadCommuteRequests(),
+            loadCommuteHolidays(),
+            loadCommuteAbnormal()
+        ]);
+    }
+
+    async function loadCommuteOverview(){
+        const tbody = document.querySelector('#commuteOverviewTable tbody');
+        if (!tbody) return;
+        tbody.innerHTML = `<tr><td colspan="6" style="color:#999;">${commuteTranslate('empOrdersMsgLoading','加载中...')}</td></tr>`;
+        try {
+            const month = getCommuteMonth();
+            const data = await fetch(`/admin/commute/overview?month=${encodeURIComponent(month)}`).then(r=>r.json());
+            if (!data?.success) throw new Error(translateCommuteServerMessage(data?.message) || '加载失败');
+            const rows = data.rows || [];
+            if (!Array.isArray(rows) || rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="color:#999;">${commuteTranslate('adminCommuteMsgEmpty','暂无记录')}</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = '';
+            rows.forEach(r => {
+                const name = r.nickname || r.username || '';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${commuteEscape(name ? `${name} (${r.username})` : r.username)}</td>
+                    <td>${r.expected ?? 0}</td>
+                    <td>${r.checked_in ?? 0}</td>
+                    <td>${r.exempt ?? 0}</td>
+                    <td>${r.missed ?? 0}</td>
+                    <td>${commuteEscape(r.last_checkin_at || '-')}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        } catch (err) {
+            console.error(err);
+            tbody.innerHTML = `<tr><td colspan="6" style="color:#999;">${commuteTranslate('empOrdersMsgLoadFailed','加载失败')}</td></tr>`;
+        }
+    }
+
+    function commuteReqStatusLabel(status){
+        if (status === 'approved') return commuteTranslate('empCommuteReqStatusApproved','已批准');
+        if (status === 'rejected') return commuteTranslate('empCommuteReqStatusRejected','已拒绝');
+        return commuteTranslate('empCommuteReqStatusPending','待审批');
+    }
+
+    async function loadCommuteRequests(){
+        const tbody = document.querySelector('#commuteRequestTable tbody');
+        if (!tbody) return;
+        tbody.innerHTML = `<tr><td colspan="6" style="color:#999;">${commuteTranslate('empOrdersMsgLoading','加载中...')}</td></tr>`;
+        try {
+            const rows = await fetch('/admin/commute/exemptRequests?status=pending').then(r=>r.json()).catch(()=>[]);
+            if (!Array.isArray(rows) || rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="color:#999;">${commuteTranslate('adminCommuteMsgEmpty','暂无记录')}</td></tr>`;
+                return;
+            }
+            const approveText = commuteTranslate('adminCommuteBtnApprove','批准');
+            const rejectText = commuteTranslate('adminCommuteBtnReject','拒绝');
+            tbody.innerHTML = '';
+            rows.forEach(r => {
+                const userName = r.user_nickname || r.user_username || '';
+                const targetName = r.target_nickname || r.target_username || '';
+                const rangeText = `${r.start_date} ~ ${r.end_date}${r.start_time && r.end_time ? ` (${r.start_time}-${r.end_time})` : ''}`;
+                const statusText = commuteReqStatusLabel(r.status);
+                const ops = r.status === 'pending'
+                    ? `<button class="edit" type="button" onclick="approveCommuteRequest(${r.id})">${approveText}</button>
+                       <button class="delete" type="button" onclick="rejectCommuteRequest(${r.id})">${rejectText}</button>`
+                    : '-';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${commuteEscape(userName ? `${userName} (${r.user_username})` : (r.user_username || ''))}</td>
+                    <td>${commuteEscape(rangeText)}</td>
+                    <td>${commuteEscape(r.reason || '')}</td>
+                    <td>${commuteEscape(targetName ? `${targetName} (${r.target_username})` : (r.target_username || ''))}</td>
+                    <td>${commuteEscape(statusText)}</td>
+                    <td>${ops}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        } catch (err) {
+            console.error(err);
+            tbody.innerHTML = `<tr><td colspan="6" style="color:#999;">${commuteTranslate('empOrdersMsgLoadFailed','加载失败')}</td></tr>`;
+        }
+    }
+
+    async function approveCommuteRequest(id){
+        try {
+            const res = await fetch('/admin/commute/exemptRequests/approve', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id })
+            });
+            const data = await res.json().catch(()=>({}));
+            if (!res.ok || !data.success) throw new Error(translateCommuteServerMessage(data.message) || '操作失败');
+            loadCommuteAll();
+        } catch (err) {
+            alert(translateCommuteServerMessage(err.message) || '操作失败');
+        }
+    }
+
+    async function rejectCommuteRequest(id){
+        try {
+            const res = await fetch('/admin/commute/exemptRequests/reject', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id })
+            });
+            const data = await res.json().catch(()=>({}));
+            if (!res.ok || !data.success) throw new Error(translateCommuteServerMessage(data.message) || '操作失败');
+            loadCommuteAll();
+        } catch (err) {
+            alert(translateCommuteServerMessage(err.message) || '操作失败');
+        }
+    }
+
+    async function loadCommuteHolidays(){
+        const tbody = document.querySelector('#commuteHolidayTable tbody');
+        if (!tbody) return;
+        tbody.innerHTML = `<tr><td colspan="3" style="color:#999;">${commuteTranslate('empOrdersMsgLoading','加载中...')}</td></tr>`;
+        try {
+            const rows = await fetch('/admin/commute/holidays').then(r=>r.json()).catch(()=>[]);
+            if (!Array.isArray(rows) || rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" style="color:#999;">${commuteTranslate('adminCommuteMsgEmpty','暂无记录')}</td></tr>`;
+                return;
+            }
+            const delText = commuteTranslate('adminCommuteBtnDeleteHoliday', commuteTranslate('deleteBtn','删除'));
+            const isEn = window.appI18n && appI18n.getLanguage && appI18n.getLanguage() === 'en';
+            const nameMap = {
+                '元旦': 'holidayName_newyear',
+                '劳动节': 'holidayName_labor',
+                '国庆节': 'holidayName_national',
+                '春节': 'holidayName_spring',
+                '除夕': 'holidayName_eve',
+                '清明节': 'holidayName_qingming',
+                '端午节': 'holidayName_dragon',
+                '中秋节': 'holidayName_midautumn'
+            };
+            tbody.innerHTML = '';
+            rows.forEach(r => {
+                const key = nameMap[String(r.name || '').trim()];
+                const nameText = key && isEn ? commuteTranslate(key, r.name || '') : (r.name || '');
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${commuteEscape(r.date)}</td>
+                    <td>${commuteEscape(nameText)}</td>
+                    <td><button class="delete" type="button" onclick="deleteCommuteHoliday('${r.date}')">${delText}</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        } catch (err) {
+            console.error(err);
+            tbody.innerHTML = `<tr><td colspan="3" style="color:#999;">${commuteTranslate('empOrdersMsgLoadFailed','加载失败')}</td></tr>`;
+        }
+    }
+
+    async function addCommuteHoliday(){
+        const date = String(document.getElementById('commuteHolidayDate')?.value || '').trim();
+        const name = String(document.getElementById('commuteHolidayName')?.value || '').trim();
+        if (!date) return;
+        try {
+            const res = await fetch('/admin/commute/holidays', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ date, name })
+            });
+            const data = await res.json().catch(()=>({}));
+            if (!res.ok || !data.success) throw new Error(translateCommuteServerMessage(data.message) || '操作失败');
+            document.getElementById('commuteHolidayName').value = '';
+            loadCommuteHolidays();
+        } catch (err) {
+            alert(translateCommuteServerMessage(err.message) || '操作失败');
+        }
+    }
+
+    async function addChinaHolidayTemplate(){
+        const yearEl = document.getElementById('commuteHolidayYear');
+        const y = Math.max(2000, Math.min(2100, parseInt(yearEl?.value, 10) || new Date().getFullYear()));
+        if (yearEl) yearEl.value = String(y);
+
+        const springStart = String(document.getElementById('tmplSpringStart')?.value || '').trim();
+        const springDays = Math.max(1, Math.min(30, parseInt(document.getElementById('tmplSpringDays')?.value, 10) || 7));
+        const eve = String(document.getElementById('tmplEve')?.value || '').trim();
+        const qingming = String(document.getElementById('tmplQingming')?.value || '').trim();
+        const dragon = String(document.getElementById('tmplDragon')?.value || '').trim();
+        const midAutumn = String(document.getElementById('tmplMidAutumn')?.value || '').trim();
+
+        const required = [];
+        if (!springStart) required.push(commuteTranslate('holidaySpringStart','春节开始日期'));
+        if (!qingming) required.push(commuteTranslate('holidayTypeQingming','清明节'));
+        if (!dragon) required.push(commuteTranslate('holidayTypeDragonBoat','端午节'));
+        if (!midAutumn) required.push(commuteTranslate('holidayTypeMidAutumn','中秋节'));
+        // eve is optional (some years exclude)
+
+        if (required.length) {
+            const tpl = commuteTranslate('adminCommuteHolidayTemplateMissing','请先填写：{fields}');
+            alert(String(tpl).replace('{fields}', required.join('、')));
+            return;
+        }
+
+        const items = [];
+        // Fixed-date holidays
+        items.push({ date: `${y}-01-01`, name: '元旦' });
+        items.push({ date: `${y}-05-01`, name: '劳动节' });
+        items.push({ date: `${y}-10-01`, name: '国庆节' });
+        items.push({ date: `${y}-10-02`, name: '国庆节' });
+        items.push({ date: `${y}-10-03`, name: '国庆节' });
+
+        // Variable-date (manual input)
+        if (eve) items.push({ date: eve, name: '除夕' });
+        items.push({ date: qingming, name: '清明节' });
+        items.push({ date: dragon, name: '端午节' });
+        items.push({ date: midAutumn, name: '中秋节' });
+
+        // Spring festival range
+        for (let i = 0; i < springDays; i += 1) {
+            const dt = new Date(`${springStart}T00:00:00`);
+            if (Number.isNaN(dt.getTime())) break;
+            dt.setDate(dt.getDate() + i);
+            const mm = String(dt.getMonth() + 1).padStart(2, '0');
+            const dd = String(dt.getDate()).padStart(2, '0');
+            items.push({ date: `${dt.getFullYear()}-${mm}-${dd}`, name: '春节' });
+        }
+
+        const msgTpl = commuteTranslate('adminCommuteHolidayTemplateConfirm', '将添加 {count} 条节假日记录，是否继续？');
+        const ok = confirm(String(msgTpl).replace('{count}', String(items.length)));
+        if (!ok) return;
+
+        try {
+            const res = await fetch('/admin/commute/holidays/bulk', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ items })
+            });
+            const data = await res.json().catch(()=>({}));
+            if (!res.ok || !data.success) throw new Error(translateCommuteServerMessage(data.message) || commuteTranslate('adminCommuteHolidayTemplateFail','添加失败'));
+            alert(commuteTranslate('adminCommuteHolidayTemplateDone','已添加'));
+            loadCommuteHolidays();
+        } catch (err) {
+            alert(translateCommuteServerMessage(err.message) || commuteTranslate('adminCommuteHolidayTemplateFail','添加失败'));
+        }
+    }
+
+    async function deleteCommuteHoliday(date){
+        try {
+            const res = await fetch('/admin/commute/holidays/delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ date })
+            });
+            const data = await res.json().catch(()=>({}));
+            if (!res.ok || !data.success) throw new Error(translateCommuteServerMessage(data.message) || '操作失败');
+            loadCommuteHolidays();
+        } catch (err) {
+            alert(translateCommuteServerMessage(err.message) || '操作失败');
+        }
+    }
+
+    async function loadCommuteAbnormal(){
+        const tbody = document.querySelector('#commuteAbnormalTable tbody');
+        if (!tbody) return;
+        tbody.innerHTML = `<tr><td colspan="4" style="color:#999;">${commuteTranslate('empOrdersMsgLoading','加载中...')}</td></tr>`;
+        try {
+            const days = Math.min(60, Math.max(1, parseInt(document.getElementById('commuteAbnormalDays')?.value, 10) || 5));
+            const data = await fetch(`/admin/commute/abnormal?days=${days}`).then(r=>r.json());
+            if (!data?.success) throw new Error(translateCommuteServerMessage(data?.message) || '加载失败');
+            const rows = data.rows || [];
+            if (!Array.isArray(rows) || rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="color:#999;">${commuteTranslate('adminCommuteAbnormalEmpty','暂无异常员工')}</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = '';
+            rows.forEach(r => {
+                const userName = r.nickname || r.username || '';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${commuteEscape(userName ? `${userName} (${r.username})` : (r.username || ''))}</td>
+                    <td>${r.streak ?? 0}</td>
+                    <td>${commuteEscape(r.last_checkin_at || '-')}</td>
+                    <td>${commuteEscape(r.last_good_date || '-')}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        } catch (err) {
+            console.error(err);
+            tbody.innerHTML = `<tr><td colspan="4" style="color:#999;">${commuteTranslate('empOrdersMsgLoadFailed','加载失败')}</td></tr>`;
+        }
+    }
+
+    window.onload=function(){
+        const now = new Date();
+        const commuteMonthEl = document.getElementById('commuteAdminMonth');
+        if (commuteMonthEl && !commuteMonthEl.value) {
+            commuteMonthEl.value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+        }
+        const commuteHolidayYearEl = document.getElementById('commuteHolidayYear');
+        if (commuteHolidayYearEl && !commuteHolidayYearEl.value) {
+            commuteHolidayYearEl.value = String(now.getFullYear());
+        }
+        const hash = location.hash.replace('#','');
+        const target = hash && document.getElementById(hash) ? hash : 'users';
+        showSection(target);
+        loadUsers();
+        loadLevelAnomalies();
+        loadProducts();
+        loadComments();
+        loadStats();
+        loadTrend();
+        loadAnnouncements();
+    };
+
+    let adminUserSearchTimer = null;
+    function setupAdminUserSearch(input){
+        if (!input) return;
+        input.addEventListener('input', () => {
+            const q = input.value.trim();
+            const list = document.getElementById('adminRemindList');
+            if (!list) return;
+            if (adminUserSearchTimer) clearTimeout(adminUserSearchTimer);
+            adminUserSearchTimer = setTimeout(async () => {
+                if (!q) { list.innerHTML = ''; return; }
+                try {
+                    const res = await fetch(`/api/userSearch?q=${encodeURIComponent(q)}`);
+                    const rows = await res.json();
+                    list.innerHTML = '';
+                    if (!Array.isArray(rows)) return;
+                    rows.forEach(u => {
+                        const option = document.createElement('option');
+                        option.value = u.username;
+                        option.label = u.nickname ? `${u.username}（${u.nickname}）` : u.username;
+                        list.appendChild(option);
+                    });
+                } catch {}
+            }, 250);
+        });
+    }
+
+    setupAdminUserSearch(document.querySelector('input[name="remind_to"]'));
+    setupAdminUserSearch(document.getElementById('modalInputRemind'));
+
+    document.getElementById('announcementTable')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = Number(btn.dataset.id);
+        if (!id) return;
+        if (btn.dataset.action === 'edit') openAnnouncementEdit(id);
+        if (btn.dataset.action === 'delete') deleteAnnouncement(id);
+    });
+
+    document.getElementById('addAnnouncementForm').onsubmit=function(e){
+        e.preventDefault();
+        const formData = new FormData(this);
+        const payload = {
+            title: formData.get('title'),
+            content: formData.get('content'),
+            status: formData.get('status')
+        };
+        fetch('/admin/addAnnouncement',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify(payload)
+        }).then(r=>r.json()).then(res=>{ alert(res.message); loadAnnouncements(); this.reset(); });
+    };
+</script>
+
+</body>
+</html>

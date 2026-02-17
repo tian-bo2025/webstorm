@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>登录/注册</title>
+    <style>
+        body { font-family:"Microsoft YaHei"; background:#f5f5f5; padding:50px; }
+        .box { max-width:400px; margin:0 auto; background:#fff; padding:20px; border-radius:10px; box-shadow:0 0 10px rgba(0,0,0,0.1); }
+        h2 { text-align:center; }
+        input { width:100%; padding:10px; margin:10px 0; border:1px solid #ccc; border-radius:5px; }
+        button { width:100%; padding:10px; background:#1769ff; color:#fff; border:none; border-radius:5px; cursor:pointer; }
+        button:hover { background:#0d47a1; }
+        .lang-switch { display:flex; gap:8px; margin-bottom:10px; align-items:center; }
+        .theme-toggle-btn { width:auto; padding:6px 12px; background:#fff; color:#1769ff; border:1px solid #d6e5ff; border-radius:999px; font-weight:600; cursor:pointer; }
+        .theme-toggle-btn.active { background:#1769ff; color:#fff; }
+        [data-theme="dark"] body { background:#0b1220; color:#e2e8f0; }
+        [data-theme="dark"] .box { background:#0f172a; box-shadow:0 0 16px rgba(0,0,0,0.5); }
+        [data-theme="dark"] input { background:#0b1220; border-color:#1f2a44; color:#e2e8f0; }
+        [data-theme="dark"] button { background:#1e40af; }
+        [data-theme="dark"] button:hover { background:#1e3a8a; }
+        [data-theme="dark"] .theme-toggle-btn { background:#0b1220; color:#93c5fd; border-color:#1f2a44; }
+        [data-theme="dark"] .theme-toggle-btn.active { background:#1f2937; color:#e2e8f0; border-color:#1f2a44; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <div class="lang-switch" style="justify-content:space-between;">
+        <div>
+            <button type="button" data-lang-btn="zh">中文</button>
+            <button type="button" data-lang-btn="en">English</button>
+        </div>
+        <button type="button" id="themeToggleBtn" class="theme-toggle-btn" data-i18n-text="themeToggleOn">深色模式</button>
+    </div>
+    <h2 data-i18n-text="loginTitle">登录</h2>
+    <input id="loginUsername" data-i18n-placeholder="placeholderUsername" placeholder="用户名">
+    <input id="loginPassword" type="password" data-i18n-placeholder="placeholderPassword" placeholder="密码">
+    <button onclick="login()" data-i18n-text="loginButton">登录</button>
+
+    <h2 data-i18n-text="registerTitle">注册</h2>
+    <input id="regUsername" data-i18n-placeholder="placeholderUsername" placeholder="用户名">
+    <input id="regEmail" data-i18n-placeholder="placeholderEmail" placeholder="邮箱">
+    <input id="regPhone" data-i18n-placeholder="placeholderPhone" placeholder="手机号">
+    <input id="regPassword" type="password" data-i18n-placeholder="placeholderPassword" placeholder="密码">
+    <button onclick="register()" data-i18n-text="registerButton">注册</button>
+</div>
+
+<script src="scripts/i18n.js"></script>
+<script>
+    const LOGIN_TRANSLATIONS = {
+        zh: {
+            loginTitle: '登录',
+            registerTitle: '注册',
+            placeholderUsername: '用户名',
+            placeholderPassword: '密码',
+            placeholderEmail: '邮箱',
+            placeholderPhone: '手机号',
+            loginButton: '登录',
+            registerButton: '注册',
+            themeToggleOn: '深色模式',
+            themeToggleOff: '浅色模式'
+        },
+        en: {
+            loginTitle: 'Log in',
+            registerTitle: 'Register',
+            placeholderUsername: 'Username',
+            placeholderPassword: 'Password',
+            placeholderEmail: 'Email',
+            placeholderPhone: 'Phone',
+            loginButton: 'Log in',
+            registerButton: 'Register',
+            themeToggleOn: 'Dark mode',
+            themeToggleOff: 'Light mode'
+        }
+    };
+    if (window.appI18n) {
+        appI18n.registerTranslations(LOGIN_TRANSLATIONS);
+        appI18n.initLanguageToggle();
+    }
+
+    function initThemeToggle() {
+        const btn = document.getElementById('themeToggleBtn');
+        if (!btn) return;
+        const key = 'appTheme';
+        const getTheme = () => {
+            try { return localStorage.getItem(key) || 'light'; } catch { return 'light'; }
+        };
+        const updateThemeButton = theme => {
+            const translateKey = window.appI18n ? appI18n.translateKey : (k, f) => (f || '');
+            const nextLabel = theme === 'dark'
+                ? translateKey('themeToggleOff', '浅色模式')
+                : translateKey('themeToggleOn', '深色模式');
+            btn.textContent = nextLabel;
+            btn.classList.toggle('active', theme === 'dark');
+        };
+        const setTheme = theme => {
+            document.documentElement.dataset.theme = theme;
+            try { localStorage.setItem(key, theme); } catch {}
+            updateThemeButton(theme);
+        };
+        btn.addEventListener('click', () => {
+            const next = getTheme() === 'dark' ? 'light' : 'dark';
+            setTheme(next);
+        });
+        setTheme(getTheme());
+        document.addEventListener('appLanguageChange', () => updateThemeButton(getTheme()));
+    }
+
+    document.addEventListener('DOMContentLoaded', initThemeToggle);
+</script>
+<script>
+    async function login(){
+        const username = document.getElementById('loginUsername').value.trim();
+        const password = document.getElementById('loginPassword').value.trim();
+        if(!username || !password){ alert("用户名或密码不能为空"); return; }
+
+        function getSafeNext(){
+            const params = new URLSearchParams(window.location.search);
+            const next = (params.get('next') || '').trim();
+            if (!next) return null;
+            const lower = next.toLowerCase();
+            if (lower.startsWith('http://') || lower.startsWith('https://') || lower.startsWith('//')) return null;
+            if (next.includes('\\\\') || next.includes('\\')) return null;
+            if (next.includes('..')) return null;
+            if (next.startsWith('/')) return null;
+            return next;
+        }
+
+        const res = await fetch('/login',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            credentials:'include',
+            body:JSON.stringify({username,password})
+        });
+        const data = await res.json();
+        if(data.success){
+            window.location.href = getSafeNext() || 'index.html'; // 登录成功跳转
+        } else {
+            alert(data.error || "登录失败");
+        }
+    }
+
+    async function register(){
+        const username=document.getElementById('regUsername').value.trim();
+        const email=document.getElementById('regEmail').value.trim();
+        const phone=document.getElementById('regPhone').value.trim();
+        const password=document.getElementById('regPassword').value.trim();
+        if(!username || !password){ alert("用户名或密码不能为空"); return; }
+
+        const res = await fetch('/register',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({username,email,phone,password})
+        });
+        const data = await res.json();
+        if(data.success){ alert("注册成功，请登录"); }
+        else{ alert(data.error || "注册失败"); }
+    }
+</script>
+</body>
+</html>

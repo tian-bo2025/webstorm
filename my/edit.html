@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>修改资料</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display:block; margin-bottom:5px; font-weight:bold; }
+        .form-group input { width:100%; padding:8px 10px; border:1px solid #ccc; border-radius:5px; box-sizing:border-box; }
+        .btn-submit { background:#1769ff; color:white; margin-top:10px; width:100%; }
+        .btn-submit:hover { background:#0d47a1; }
+        .card { max-width:450px; margin:auto; padding:30px; border-radius:20px; box-shadow:0 15px 35px rgba(0,0,0,0.15); margin-top:50px; background:white; }
+        h2 { color:#1769ff; text-align:center; margin-bottom:25px; }
+        .feature { text-align:center; font-size:14px; color:#888; margin-top:10px; }
+        .avatar { width:100px; height:100px; border-radius:50%; margin:10px auto; display:block; object-fit:cover; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>修改资料</h2>
+
+    <!-- 当前头像 -->
+    <img id="avatarPreview" class="avatar" src="" alt="头像">
+    <button class="btn btn-secondary" onclick="goUploadAvatar()">上传头像</button>
+
+    <div class="form-group">
+        <label for="username">用户名</label>
+        <input type="text" id="username" placeholder="请输入用户名">
+    </div>
+
+    <div class="form-group">
+        <label for="email">邮箱</label>
+        <input type="email" id="email" placeholder="请输入邮箱">
+    </div>
+
+    <div class="form-group">
+        <label for="phone">手机号</label>
+        <input type="text" id="phone" placeholder="请输入手机号">
+    </div>
+
+    <div class="form-group">
+        <label for="currentPassword">当前密码（修改密码必填）</label>
+        <input type="password" id="currentPassword" placeholder="请输入当前密码">
+    </div>
+
+    <div class="form-group">
+        <label for="newPassword">新密码</label>
+        <input type="password" id="newPassword" placeholder="留空表示不修改密码">
+    </div>
+
+    <button class="btn btn-submit" onclick="submitProfile()">提交修改</button>
+    <div class="feature">修改资料功能</div>
+</div>
+
+<script>
+    let originalUsername = "";
+    function getDefaultAvatarDataUri(){
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3b82f6"/>
+              <stop offset="100%" stop-color="#7c3aed"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="60" fill="url(#bg)"/>
+          <circle cx="60" cy="44" r="18" fill="#ffffff" fill-opacity="0.92"/>
+          <path d="M24 102c6-19 21-29 36-29s30 10 36 29" fill="#ffffff" fill-opacity="0.92"/>
+        </svg>`;
+        return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+    }
+    function applyAvatarFallback(imgEl, avatarUrl){
+        if (!imgEl) return;
+        const defaultAvatar = getDefaultAvatarDataUri();
+        imgEl.onerror = () => {
+            imgEl.onerror = null;
+            imgEl.src = defaultAvatar;
+        };
+        const safeUrl = String(avatarUrl || '').trim();
+        imgEl.src = safeUrl || defaultAvatar;
+    }
+    applyAvatarFallback(document.getElementById('avatarPreview'), '');
+
+    // ================= 页面加载获取用户信息 ==================
+    fetch('/my', { credentials:'include' })
+        .then(res=>res.json())
+        .then(data=>{
+            if(!data.username){ window.location.href='../login.html'; return; }
+            originalUsername = data.username;
+            document.getElementById('username').value = data.username;
+            document.getElementById('email').value = data.email || '';
+            document.getElementById('phone').value = data.phone || '';
+            applyAvatarFallback(document.getElementById('avatarPreview'), data.avatar);
+        }).catch(()=> window.location.href='../login.html');
+
+    // ================= 上传头像跳转 ==================
+    function goUploadAvatar(){
+        window.location.href = 'avatarUpload.html';
+    }
+
+    // ================= 提交修改资料 ==================
+    function submitProfile(){
+        const username = document.getElementById('username').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const currentPassword = document.getElementById('currentPassword').value.trim();
+        const newPassword = document.getElementById('newPassword').value.trim();
+
+        if(!username){ alert('用户名不能为空'); return; }
+        if(newPassword && !currentPassword){ alert('修改密码必须输入当前密码'); return; }
+
+        const verifyPromise = newPassword
+            ? fetch('/api/verifyPassword', {
+                method:'POST',
+                headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({ username: originalUsername, password: currentPassword }),
+                credentials:'include'
+            }).then(res=>res.json())
+            : Promise.resolve({ success:true });
+
+        verifyPromise.then(result=>{
+            if(!result.success){ alert('当前密码错误'); return; }
+
+            fetch('/api/updateUser', {
+                method:'POST',
+                headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({ username, email, phone, newPassword }),
+                credentials:'include'
+            }).then(res=>res.json())
+                .then(resp=>{
+                    if(resp.success){
+                        alert('修改成功！');
+                        originalUsername = username;
+                        window.location.href='../my.html';
+                    } else {
+                        alert('修改失败：'+resp.message);
+                    }
+                }).catch(()=> alert('网络错误'));
+        }).catch(()=> alert('验证密码失败'));
+    }
+</script>
+
+</body>
+</html>

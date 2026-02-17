@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员 - 人员管理</title>
+    <style>
+        body { font-family:"Microsoft YaHei", Arial, sans-serif; margin:0; background:#f9fafc; color:#333; }
+        header { background: linear-gradient(90deg,#1769ff,#4a90e2); color:white; padding:20px 15px; text-align:center; }
+        header h1 { margin:0; font-weight:700; }
+        header p { margin:5px 0 0; font-size:1rem; font-weight:400; }
+
+        nav.topnav {
+            display:flex; justify-content:space-between; align-items:center; padding:12px 20px; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,0.1);
+        }
+        nav.topnav a { text-decoration:none; color:#1769ff; font-weight:600; margin-right:15px; }
+        nav.topnav a:hover { text-decoration:underline; }
+
+        .container { display:flex; max-width:1200px; margin:20px auto; }
+        .sidebar { width:200px; background:white; padding:15px; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.1); margin-right:20px; }
+        .sidebar h3 { margin-top:0; }
+        .sidebar a { display:block; text-decoration:none; color:#1769ff; padding:8px 0; }
+        .sidebar a:hover { text-decoration:underline; }
+
+        .main { flex:1; background:white; padding:20px; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.1); }
+
+        table { width:100%; border-collapse: collapse; margin-top:10px; }
+        th, td { border:1px solid #ddd; padding:8px; text-align:center; }
+        th { background:#f0f4ff; }
+        button { padding:5px 10px; border:none; border-radius:5px; cursor:pointer; margin:2px; }
+        button.edit { background:#1769ff; color:white; }
+        button.delete { background:#e74c3c; color:white; }
+        button.edit:hover { background:#0d47a1; }
+        button.delete:hover { background:#c0392b; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>管理员中心</h1>
+    <p>人员管理</p>
+</header>
+
+<nav class="topnav">
+    <div>
+        <a href="../index.html">返回首页</a>
+        <a href="users.html">人员管理</a>
+        <a href="#">产品管理</a>
+        <a href="#">其他功能</a>
+    </div>
+    <div>
+        <a href="#" id="logoutBtn">退出登录</a>
+    </div>
+</nav>
+
+<div class="container">
+    <!-- 左侧菜单 -->
+    <div class="sidebar">
+        <h3>菜单</h3>
+        <a href="users.html">人员管理</a>
+        <a href="#">产品管理</a>
+        <a href="#">审核用户</a>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main">
+        <h2>人员列表</h2>
+        <table id="usersTable">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>用户名</th>
+                <th>邮箱</th>
+                <th>手机号</th>
+                <th>角色</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <!-- 用户数据由 JS 填充 -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    async function loadUsers(){
+        try{
+            const resp = await fetch('/admin/getUsers'); // 后端接口返回所有用户
+            const users = await resp.json();
+
+            const tbody = document.querySelector('#usersTable tbody');
+            tbody.innerHTML = '';
+
+            users.forEach(user=>{
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                <td>${user.id}</td>
+                <td>${user.username}</td>
+                <td>${user.email || ''}</td>
+                <td>${user.phone || ''}</td>
+                <td>${user.role}</td>
+                <td>
+                    <button class="edit" onclick="editUser(${user.id})">编辑</button>
+                    <button class="delete" onclick="deleteUser(${user.id})">删除</button>
+                </td>
+            `;
+                tbody.appendChild(tr);
+            });
+        } catch(err){
+            console.error(err);
+            alert('加载用户失败');
+        }
+    }
+
+    async function editUser(id){
+        alert('编辑用户功能占位（超级管理员可以操作，普通管理员只可查看）');
+    }
+
+    async function deleteUser(id){
+        alert('删除用户功能占位（超级管理员可删除，普通管理员无法删除）');
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', async ()=>{
+        await fetch('/logout');
+        window.location.href = '../index.html';
+    });
+
+    document.addEventListener('DOMContentLoaded', loadUsers);
+</script>
+
+</body>
+</html>

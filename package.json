@@ -1,0 +1,18 @@
+{
+  "scripts": {
+    "dev": "nodemon server.js"
+  },
+  "devDependencies": {
+    "xlsx": "^0.18.5",
+    "nodemon": "^3.1.7"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "body-parser": "^2.2.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "multer": "^2.0.2",
+    "sqlite3": "^5.1.7"
+  }
+}

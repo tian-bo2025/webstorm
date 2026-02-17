@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n-text="empOrdersTitle">员工订单管理</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        body{font-family:"Microsoft YaHei",Arial,sans-serif;background:#f0f2f5;margin:0;padding:0;display:block;color:#333;}
+        header{background:linear-gradient(90deg,#1769ff,#4a90e2);color:white;padding:20px;box-shadow:0 4px 10px rgba(0,0,0,0.1);}
+        header h1{margin:0;font-weight:700;font-size:1.6rem;}
+        .header-inner{max-width:1400px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+        .header-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+
+        .lang-switch{display:flex;gap:8px;align-items:center;}
+        .lang-switch button{border:none;border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer;background:rgba(255,255,255,0.18);color:white;}
+        .lang-switch button.active{background:white;color:#1769ff;}
+        .theme-toggle-btn{border:1px solid rgba(255,255,255,0.6);background:transparent;color:#fff;border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer;}
+        .theme-toggle-btn.active{background:#fff;color:#1769ff;}
+
+        .container{display:flex;max-width:1400px;margin:20px auto;gap:20px;min-height:80vh;padding:0 16px;box-sizing:border-box;}
+        .sidebar{width:240px;background:white;padding:15px;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.08);}
+        .sidebar h3{margin-top:0;color:#1769ff;}
+        .sidebar a{display:block;color:#1769ff;text-decoration:none;padding:12px 15px;margin-bottom:6px;border-radius:8px;font-weight:600;transition:0.3s;}
+        .sidebar a:hover{background:#e6f0ff;color:#0d47a1;}
+        .sidebar a.active{background:#e6f0ff;color:#0d47a1;}
+
+        .main{flex:1;background:white;padding:20px;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.08);}
+        h2{margin-top:0;color:#1769ff;}
+
+        table{width:100%;border-collapse:separate;border-spacing:0;margin-top:15px;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.05);}
+        th,td{padding:10px;text-align:center;border-bottom:1px solid #f0f0f0;}
+        th{background:#f5f8ff;color:#1769ff;font-weight:600;}
+        tr:hover{background:#f0f4ff;}
+
+        button{border:none;border-radius:6px;padding:6px 12px;font-weight:600;cursor:pointer;transition:0.3s;}
+        button.edit{background:#1769ff;color:white;}
+        button.edit:hover{background:#0b54c4;}
+        button.secondary{background:#f39c12;color:white;}
+        button.secondary:hover{background:#d67a00;}
+
+        .section{display:none;}
+        .section.active{display:block;}
+
+        .toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+        .toolbar .right{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+
+        form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;}
+        form label{display:flex;flex-direction:column;font-size:0.85rem;color:#455a64;}
+        form input,form select,form textarea{margin-top:6px;padding:8px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box;font-size:0.95rem;}
+        form textarea{resize:vertical;}
+        .form-actions{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;}
+
+        .empty-state{color:#999;font-style:italic;}
+        .message{margin-top:10px;font-size:0.9rem;}
+        .message.error{color:#c0392b;}
+        .message.success{color:#27ae60;}
+
+        .note{font-size:0.85rem;color:#607d8b;margin-top:6px;grid-column:1/-1;}
+
+        .card{background:#fff;border:1px solid #eef2ff;border-radius:12px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,0.03);}
+        .card h3{margin:0 0 10px;color:#1769ff;}
+        .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;}
+        .kv{display:flex;justify-content:space-between;gap:10px;padding:10px;border-radius:10px;background:#f7faff;border:1px solid #eef2ff;}
+        .kv .k{color:#455a64;font-weight:700;}
+        .kv .v{color:#263238;}
+
+        .toggle-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;}
+        .toggle-row label{display:flex;flex-direction:row;gap:8px;align-items:center;}
+
+        [data-theme="dark"] body{background:#0b1220;color:#e2e8f0;}
+        [data-theme="dark"] header{background:linear-gradient(90deg,#0f172a,#1e3a8a);}
+        [data-theme="dark"] .sidebar,
+        [data-theme="dark"] .main{background:#0f172a;color:#e2e8f0;box-shadow:0 4px 20px rgba(0,0,0,0.45);}
+        [data-theme="dark"] .sidebar a{color:#93c5fd;}
+        [data-theme="dark"] .sidebar a:hover,
+        [data-theme="dark"] .sidebar a.active{background:#111827;color:#bfdbfe;}
+        [data-theme="dark"] h2,
+        [data-theme="dark"] .sidebar h3,
+        [data-theme="dark"] .card h3{color:#93c5fd;}
+        [data-theme="dark"] table{box-shadow:0 2px 8px rgba(0,0,0,0.4);}
+        [data-theme="dark"] th{background:#111827;color:#93c5fd;}
+        [data-theme="dark"] td{border-bottom:1px solid #1f2a44;}
+        [data-theme="dark"] tr:hover{background:#111827;}
+        [data-theme="dark"] .card{background:#0f172a;border-color:#1f2a44;box-shadow:0 2px 10px rgba(0,0,0,0.35);}
+        [data-theme="dark"] .kv{background:#0b1220;border-color:#1f2a44;}
+        [data-theme="dark"] .kv .k{color:#94a3b8;}
+        [data-theme="dark"] .kv .v{color:#e2e8f0;}
+        [data-theme="dark"] .lang-switch button{background:#1f2937;color:#93c5fd;}
+        [data-theme="dark"] .lang-switch button.active{background:#3b82f6;color:#fff;}
+        [data-theme="dark"] .theme-toggle-btn{border-color:#1f2a44;color:#e2e8f0;}
+        [data-theme="dark"] .theme-toggle-btn.active{background:#1f2937;color:#e2e8f0;border-color:#1f2a44;}
+        [data-theme="dark"] form label{color:#94a3b8;}
+        [data-theme="dark"] form input,
+        [data-theme="dark"] form select,
+        [data-theme="dark"] form textarea,
+        [data-theme="dark"] input,
+        [data-theme="dark"] select,
+        [data-theme="dark"] textarea{background:#0b1220;border-color:#1f2a44;color:#e2e8f0;}
+        [data-theme="dark"] button.edit{background:#1e40af;}
+        [data-theme="dark"] button.edit:hover{background:#1e3a8a;}
+        [data-theme="dark"] button.secondary{background:#b45309;}
+        [data-theme="dark"] button.secondary:hover{background:#92400e;}
+        [data-theme="dark"] .note{color:#94a3b8;}
+        [data-theme="dark"] .message.error{color:#fca5a5;}
+        [data-theme="dark"] .message.success{color:#86efac;}
+        [data-theme="dark"] .section#orderFormSection input,
+        [data-theme="dark"] .section#orderFormSection select{
+            background:#0b1220;
+            border-color:#1f2a44;
+            color:#e2e8f0;
+        }
+        [data-theme="dark"] .section#orderFormSection input[type="text"],
+        [data-theme="dark"] .section#orderFormSection input[type="number"],
+        [data-theme="dark"] .section#orderFormSection input[type="datetime-local"]{
+            background:#0b1220;
+            border-color:#1f2a44;
+            color:#e2e8f0;
+        }
+        [data-theme="dark"] .section#orderFormSection input::placeholder{
+            color:#94a3b8;
+        }
+        [data-theme="dark"] .section#orderFormSection select option{
+            background:#0b1220;
+            color:#e2e8f0;
+        }
+        [data-theme="dark"] #orderForm{
+            color-scheme: dark;
+        }
+
+        @media(max-width:980px){
+            .container{flex-direction:column;}
+            .sidebar{width:auto;}
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <h1 data-i18n-text="empOrdersTitle">员工订单管理</h1>
+        <div class="header-actions">
+            <div class="lang-switch" aria-label="Language">
+                <button type="button" data-lang-btn="zh">中文</button>
+                <button type="button" data-lang-btn="en">English</button>
+            </div>
+            <button type="button" id="themeToggleBtn" class="theme-toggle-btn" data-i18n-text="themeToggleOn">深色模式</button>
+            <a class="back-home" href="../index.html" data-i18n-text="backToHome">回到主页</a>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <div class="sidebar">
+        <h3 data-i18n-text="adminMenuTitle">管理菜单</h3>
+        <a href="#orderList" data-section="orderList" data-i18n-text="empOrdersListTitle" class="active">订单列表</a>
+        <a href="#orderFormSection" data-section="orderFormSection" data-i18n-text="empOrdersFormNewTitle">新建订单</a>
+        <a href="#commuteSection" data-section="commuteSection" data-i18n-text="empCommuteTitle">通勤</a>
+    </div>
+
+    <div class="main">
+        <section id="orderList" class="section active">
+            <div class="toolbar">
+                <h2 data-i18n-text="empOrdersListTitle">订单列表</h2>
+                <div class="right">
+                    <button class="secondary" type="button" id="refreshOrdersBtn" data-i18n-text="empOrdersBtnRefresh">刷新</button>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th data-i18n-text="empOrdersThId">ID</th>
+                        <th data-i18n-text="empOrdersThName">订单名称</th>
+                        <th data-i18n-text="empOrdersThBuyer">购买人</th>
+                        <th data-i18n-text="empOrdersThPrice">价格</th>
+                        <th data-i18n-text="empOrdersThMeetingType">面谈/线上</th>
+                        <th data-i18n-text="empOrdersThSignedAt">签订时间</th>
+                        <th data-i18n-text="empOrdersThClosed">是否截至</th>
+                        <th data-i18n-text="empOrdersThDeadline">截止时间</th>
+                        <th data-i18n-text="empOrdersThActions">操作</th>
+                    </tr>
+                </thead>
+                <tbody id="orderTableBody"></tbody>
+            </table>
+        </section>
+
+        <section id="orderFormSection" class="section">
+            <div class="toolbar">
+                <h2 id="formTitle"></h2>
+            </div>
+            <form id="orderForm">
+                <label>
+                    <span data-i18n-text="empOrdersLabelName">订单名称</span>
+                    <input type="text" name="name" data-i18n-placeholder="empOrdersPlaceholderRequired" placeholder="必填" required>
+                </label>
+                <label>
+                    <span data-i18n-text="empOrdersLabelBuyer">购买人</span>
+                    <input type="text" name="buyer" data-i18n-placeholder="empOrdersPlaceholderBuyer" placeholder="例如 张三">
+                </label>
+                <label>
+                    <span data-i18n-text="empOrdersLabelPrice">价格（元）</span>
+                    <input type="number" name="price" step="0.01" min="0" data-i18n-placeholder="empOrdersPlaceholderPrice" placeholder="例如 1234.56">
+                </label>
+                <label>
+                    <span data-i18n-text="empOrdersLabelMeetingType">面谈 / 线上</span>
+                    <select name="meeting_type">
+                        <option value="面谈" data-i18n-text="empOrdersOptOffline">面谈</option>
+                        <option value="线上" data-i18n-text="empOrdersOptOnline">线上</option>
+                    </select>
+                </label>
+                <label>
+                    <span data-i18n-text="empOrdersLabelSignedTime">签订时间</span>
+                    <input type="datetime-local" name="signed_time">
+                </label>
+                <label>
+                    <span data-i18n-text="empOrdersLabelIsClosed">是否截至</span>
+                    <select name="is_closed">
+                        <option value="0" selected data-i18n-text="no">否</option>
+                        <option value="1" data-i18n-text="yes">是</option>
+                    </select>
+                </label>
+                <label>
+                    <span data-i18n-text="empOrdersLabelDeadline">截止时间</span>
+                    <input type="datetime-local" name="deadline">
+                </label>
+                <div class="note" data-i18n-text="orderNote">如果尚未截至，请保持“否”，截止时间将自动存储为 none。</div>
+                <div class="form-actions">
+                    <button type="submit" class="edit" id="orderSubmitBtn">创建订单</button>
+                    <button type="button" class="secondary" id="cancelEditBtn" style="display:none;" data-i18n-text="empOrdersBtnCancel">取消编辑</button>
+                </div>
+            </form>
+            <div id="orderMessage" class="message"></div>
+        </section>
+
+        <section id="commuteSection" class="section">
+            <h2 data-i18n-text="empCommuteTitle">通勤</h2>
+
+            <div class="grid2" style="margin-bottom:14px;">
+                <div class="card">
+                    <h3 data-i18n-text="empCommuteTodayTitle">今日通勤状态</h3>
+                    <div id="commuteTodayGrid" class="grid2"></div>
+                    <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                        <button type="button" class="edit" id="commuteCheckinBtn" data-i18n-text="empCommuteCheckinBtn">签到</button>
+                        <span id="commuteTodayMsg" class="message"></span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 data-i18n-text="empCommuteExemptTitle">免签申请</h3>
+                    <form id="exemptForm">
+                        <label>
+                            <span data-i18n-text="empCommutePickAdmin">选择管理员</span>
+                            <select name="target_admin_id" id="targetAdminSelect" required></select>
+                        </label>
+                        <label>
+                            <span data-i18n-text="empCommuteStartDate">开始日期</span>
+                            <input type="date" name="start_date" required>
+                        </label>
+                        <label>
+                            <span data-i18n-text="empCommuteEndDate">结束日期</span>
+                            <input type="date" name="end_date" required>
+                        </label>
+                        <div class="toggle-row" style="grid-column:1/-1;">
+                            <label>
+                                <input type="checkbox" id="useTimeRange">
+                                <span data-i18n-text="empCommuteUseTime">按小时段</span>
+                            </label>
+                        </div>
+                        <label id="startTimeWrap" style="display:none;">
+                            <span data-i18n-text="empCommuteStartTime">开始时间</span>
+                            <input type="time" name="start_time">
+                        </label>
+                        <label id="endTimeWrap" style="display:none;">
+                            <span data-i18n-text="empCommuteEndTime">结束时间</span>
+                            <input type="time" name="end_time">
+                        </label>
+                        <label style="grid-column:1/-1;">
+                            <span data-i18n-text="empCommuteReason">原因</span>
+                            <textarea name="reason" rows="3" required></textarea>
+                        </label>
+                        <div class="form-actions" style="grid-column:1/-1;">
+                            <button type="submit" class="edit" data-i18n-text="empCommuteSubmit">提交申请</button>
+                        </div>
+                    </form>
+                    <div id="exemptMsg" class="message"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="toolbar">
+                    <h3 data-i18n-text="empCommuteMonthTitle">本月记录</h3>
+                    <div class="right">
+                        <input type="month" id="commuteMonthPicker" style="padding:6px 8px;border:1px solid #ccc;border-radius:8px;">
+                        <button type="button" class="secondary" id="refreshCommuteBtn" data-i18n-text="empOrdersBtnRefresh">刷新</button>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-i18n-text="empCommuteThDate">日期</th>
+                            <th data-i18n-text="empCommuteThStatus">状态</th>
+                            <th data-i18n-text="empCommuteThCheckinAt">签到时间</th>
+                            <th data-i18n-text="empCommuteThNote">备注</th>
+                        </tr>
+                    </thead>
+                    <tbody id="commuteTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script src="../scripts/i18n.js"></script>
+<script src="orders.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上传头像</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        .card { max-width:400px; margin:50px auto; padding:30px; border-radius:20px; box-shadow:0 15px 35px rgba(0,0,0,0.15); background:white; }
+        h2 { color:#1769ff; text-align:center; margin-bottom:20px; }
+        input[type=file] { width:100%; margin-bottom:15px; }
+        img { display:block; width:120px; height:120px; border-radius:50%; margin:10px auto; object-fit:cover; }
+        .btn-submit { width:100%; padding:10px; background:#1769ff; color:white; border:none; border-radius:8px; cursor:pointer; }
+        .btn-submit:hover { background:#0d47a1; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>上传头像</h2>
+    <img id="avatarPreview" src="" alt="头像">
+    <input type="file" id="avatar" accept="image/*">
+    <button class="btn-submit" onclick="uploadAvatar()">上传</button>
+</div>
+
+<script>
+    function getDefaultAvatarDataUri(){
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3b82f6"/>
+              <stop offset="100%" stop-color="#7c3aed"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="60" fill="url(#bg)"/>
+          <circle cx="60" cy="44" r="18" fill="#ffffff" fill-opacity="0.92"/>
+          <path d="M24 102c6-19 21-29 36-29s30 10 36 29" fill="#ffffff" fill-opacity="0.92"/>
+        </svg>`;
+        return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+    }
+    function applyAvatarFallback(imgEl, avatarUrl){
+        if (!imgEl) return;
+        const defaultAvatar = getDefaultAvatarDataUri();
+        imgEl.onerror = () => {
+            imgEl.onerror = null;
+            imgEl.src = defaultAvatar;
+        };
+        const safeUrl = String(avatarUrl || '').trim();
+        imgEl.src = safeUrl || defaultAvatar;
+    }
+    applyAvatarFallback(document.getElementById('avatarPreview'), '');
+
+    fetch('/my', { credentials:'include' })
+        .then(res => res.json())
+        .then(data => {
+            if(!data.username){ window.location.href='../login.html'; return; }
+            applyAvatarFallback(document.getElementById('avatarPreview'), data.avatar);
+        })
+        .catch(()=> window.location.href='../login.html');
+
+    function uploadAvatar(){
+        const fileInput = document.getElementById('avatar');
+        if(fileInput.files.length === 0){ alert('请选择头像'); return; }
+
+        const formData = new FormData();
+        formData.append('avatar', fileInput.files[0]);
+
+        fetch('/api/uploadAvatar', {
+            method:'POST',
+            body: formData,
+            credentials:'include'
+        })
+            .then(res => res.json())
+            .then(data => {
+                if(data.success){
+                    // 显示预览
+                    applyAvatarFallback(document.getElementById('avatarPreview'), data.avatar);
+                    alert('上传成功！即将返回用户中心');
+                    // 2秒后跳回 my.html
+                    setTimeout(()=>{ window.location.href = '../my.html'; }, 1500);
+                } else {
+                    alert('上传失败：' + data.message);
+                }
+            })
+            .catch(()=> alert('上传失败'));
+    }
+</script>
+
+</body>
+</html>

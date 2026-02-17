@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n-text="announcementDetailPageTitle">公告详情</title>
+    <style>
+        body{font-family:"Microsoft YaHei",Arial,sans-serif;margin:0;background:#f9fafc;color:#333;}
+        .topbar{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.08);padding:12px 20px;}
+        .topbar-inner{max-width:1000px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+        .topbar a{color:#1769ff;text-decoration:none;font-weight:600;}
+        .topbar-left{display:flex;gap:14px;align-items:center;flex-wrap:wrap;}
+        .lang-switch{display:flex;gap:8px;align-items:center;}
+        .lang-switch button{border:none;border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer;background:#eef4ff;color:#1769ff;}
+        .lang-switch button.active{background:#1769ff;color:white;}
+        .container{max-width:1000px;margin:20px auto;padding:0 15px;}
+        .card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 6px 14px rgba(0,0,0,0.08);}
+        .meta{color:#666;font-size:0.9rem;margin:6px 0 12px;}
+        .comments{margin-top:20px;}
+        .comment{background:#f7f9ff;border-radius:10px;padding:10px 12px;margin-bottom:8px;}
+        .comment .meta{font-size:0.85rem;color:#666;margin-bottom:6px;}
+        textarea{width:100%;min-height:80px;border-radius:8px;border:1px solid #ccc;padding:8px;box-sizing:border-box;}
+        button{background:#1769ff;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;margin-top:8px;}
+        .tip{background:#f7f9ff;border:1px dashed #bcd2ff;color:#444;margin-top:10px;padding:10px;border-radius:8px;}
+        [data-theme="dark"] body{background:#0b1220;color:#e2e8f0;}
+        [data-theme="dark"] .topbar{background:#0f172a;box-shadow:0 2px 6px rgba(0,0,0,0.4);}
+        [data-theme="dark"] .topbar a{color:#93c5fd;}
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div class="topbar-inner">
+            <div class="topbar-left">
+                <a href="index.html" data-i18n-text="backToHome">回到主页</a>
+                <a href="my.html" data-i18n-text="navMyPage">我的页面</a>
+            </div>
+            <div class="lang-switch" aria-label="Language">
+                <button type="button" data-lang-btn="zh">中文</button>
+                <button type="button" data-lang-btn="en">English</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h2 id="aTitle" data-i18n-text="announcementLoadingTitle">加载中...</h2>
+            <div class="meta" id="aMeta"></div>
+            <div id="aContent"></div>
+
+            <div class="comments">
+                <h3 data-i18n-text="announcementCommentsTitle">公告留言</h3>
+                <div id="commentList"></div>
+                <div id="commentBox" style="display:none;">
+                    <textarea id="commentInput" data-i18n-placeholder="announcementCommentPlaceholder" placeholder="请输入留言内容"></textarea>
+                    <button type="button" id="submitCommentBtn" data-i18n-text="announcementSubmitComment" onclick="submitComment()">发布留言</button>
+                </div>
+                <div class="tip" id="commentTip" data-i18n-text="announcementCommentTip">管理员和员工可留言，普通用户需等级 ≥ 30。</div>
+            </div>
+        </div>
+    </div>
+
+<script src="scripts/i18n.js"></script>
+<script>
+    const params = new URLSearchParams(window.location.search);
+    const announcementId = params.get('id');
+    const tk = (key, fallback) => (window.appI18n ? appI18n.translateKey(key, fallback || '') : (fallback || ''));
+
+    function applyThemeFromStorage() {
+        try {
+            const theme = localStorage.getItem('appTheme') || 'light';
+            document.documentElement.dataset.theme = theme;
+        } catch {
+            document.documentElement.dataset.theme = 'light';
+        }
+    }
+
+    async function loadAnnouncement(){
+        const res = await fetch(`/api/announcements/${announcementId}`);
+        const data = await res.json();
+        if (data.error) { alert(tk('announcementNotFound', '公告不存在')); return; }
+        document.getElementById('aTitle').innerText = data.title || tk('announcementFallbackTitle', '公告');
+        document.getElementById('aMeta').innerText = data.created_at || '';
+        document.getElementById('aContent').innerText = data.content || '';
+    }
+
+    async function loadComments(){
+        const res = await fetch(`/api/announcementComments?announcementId=${announcementId}`);
+        const list = await res.json();
+        const box = document.getElementById('commentList');
+        box.innerHTML = '';
+        if (!Array.isArray(list) || list.length === 0) {
+            box.innerHTML = `<div style="color:#999;">${tk('announcementNoComments','暂无留言')}</div>`;
+            return;
+        }
+        list.forEach(c => {
+            const div = document.createElement('div');
+            div.className = 'comment';
+            const name = c.nickname || c.username || tk('commentFallbackUser','用户');
+            div.innerHTML = `<div class="meta">${name} · ${c.created_at}</div><div>${c.content}</div>`;
+            box.appendChild(div);
+        });
+    }
+
+    async function checkPermission(){
+        const me = await fetch('/my', { credentials:'include' }).then(r=>r.json()).catch(()=>({}));
+        const box = document.getElementById('commentBox');
+        if (!me.username) {
+            return;
+        }
+        if (me.role !== 'user' || (me.level || 0) >= 30) {
+            box.style.display = 'block';
+        } else {
+        }
+    }
+
+    async function submitComment(){
+        const content = document.getElementById('commentInput').value.trim();
+        if (!content) return alert(tk('announcementCommentEmptyAlert','请输入留言内容'));
+        const res = await fetch('/api/announcementComments', {
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            credentials:'include',
+            body: JSON.stringify({ announcementId, content })
+        });
+        const data = await res.json();
+        if (!data.success) return alert(data.message || tk('announcementCommentFail','留言失败'));
+        document.getElementById('commentInput').value = '';
+        loadComments();
+    }
+
+    applyThemeFromStorage();
+
+    if (announcementId) {
+        if (window.appI18n) {
+            appI18n.initLanguageToggle('[data-lang-btn]');
+        }
+        loadAnnouncement();
+        loadComments();
+        checkPermission();
+    } else {
+        if (window.appI18n) {
+            appI18n.initLanguageToggle('[data-lang-btn]');
+        }
+        alert(tk('announcementMissingId','缺少公告ID'));
+    }
+</script>
+</body>
+</html>

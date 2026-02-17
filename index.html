@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n-text="pageTitleHome">杭州宝诗珠宝有限公司 - 首页</title>
+    <style>
+        body{
+            font-family:"Microsoft YaHei",Arial,sans-serif;
+            margin:0;
+            padding:0;
+            background:#f9fafc;
+            color:#333;
+        }
+        header{
+            background:linear-gradient(90deg,#1769ff,#4a90e2);
+            color:white;
+            padding:25px 15px;
+            text-align:center;
+        }
+        header h1{margin:0;font-weight:700;}
+        header p{margin:5px 0 0;font-size:1.1rem;font-weight:400;}
+
+        nav{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:12px 20px;
+            background:#fff;
+            box-shadow:0 2px 6px rgba(0,0,0,0.1);
+        }
+        nav a{
+            text-decoration:none;
+            color:#1769ff;
+            font-weight:600;
+            margin-right:15px;
+            position:relative;
+        }
+        nav a::after{
+            content:"";
+            position:absolute;
+            width:0;
+            height:2px;
+            bottom:-4px;
+            left:0;
+            background-color:#1769ff;
+            transition:width 0.3s;
+        }
+        nav a:hover::after{width:100%;}
+        .nav-right{
+            display:flex;
+            align-items:center;
+            gap:10px;
+        }
+        .lang-switch{
+            display:flex;
+            gap:6px;
+            margin-right:12px;
+        }
+        .lang-switch button{
+            border:1px solid #d6e5ff;
+            border-radius:999px;
+            background:#fff;
+            color:#1769ff;
+            padding:6px 14px;
+            font-weight:600;
+            cursor:pointer;
+            transition:all .2s;
+        }
+        .lang-switch button.active{
+            background:#1769ff;
+            color:#fff;
+            border-color:#1769ff;
+        }
+        .theme-toggle button{
+            border:1px solid #d6e5ff;
+            border-radius:999px;
+            background:#fff;
+            color:#1769ff;
+            padding:6px 14px;
+            font-weight:600;
+            cursor:pointer;
+            transition:all .2s;
+            white-space:nowrap;
+        }
+        .theme-toggle button.active{
+            background:#1769ff;
+            color:#fff;
+            border-color:#1769ff;
+        }
+
+        .main{
+            max-width:1200px;
+            margin:30px auto;
+            padding:0 15px 50px;
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+            gap:20px;
+            min-height:70vh;
+        }
+        .publish-box{
+            background:#fff;
+            border-radius:14px;
+            padding:16px;
+            box-shadow:0 6px 14px rgba(0,0,0,0.06);
+            margin-top:10px;
+        }
+        .publish-box input, .publish-box textarea{
+            width:100%;
+            box-sizing:border-box;
+            padding:8px;
+            border:1px solid #ccc;
+            border-radius:6px;
+            margin:6px 0;
+        }
+        .publish-box button{
+            background:#1769ff;
+            color:#fff;
+            border:none;
+            padding:8px 14px;
+            border-radius:8px;
+            font-weight:600;
+            cursor:pointer;
+        }
+        .section{
+            max-width:1200px;
+            margin:30px auto;
+            padding:0 15px;
+        }
+        .hero{
+            max-width:1200px;
+            margin:30px auto 10px;
+            padding:20px 15px;
+            display:grid;
+            grid-template-columns:1fr;
+            gap:20px;
+            align-items:center;
+        }
+        .hero-card{
+            background:white;
+            padding:24px;
+            border-radius:16px;
+            box-shadow:0 10px 24px rgba(0,0,0,0.08);
+        }
+        .hero h2{margin:0 0 10px;font-size:1.8rem;color:#1769ff;}
+        .hero p{margin:0 0 14px;line-height:1.6;color:#555;}
+        .hero-actions{display:flex;gap:10px;flex-wrap:wrap;}
+        .hero-actions a{
+            display:inline-block;
+            padding:10px 18px;
+            border-radius:20px;
+            text-decoration:none;
+            font-weight:600;
+        }
+        .hero-actions button{
+            padding:10px 18px;
+            border-radius:20px;
+            border:none;
+            font-weight:600;
+            cursor:pointer;
+        }
+        .btn-primary{background:#1769ff;color:white;}
+        .btn-secondary{background:#eef4ff;color:#1769ff;}
+        .hero-visual{
+            background:linear-gradient(135deg,#e6f0ff,#f5fbff);
+            border-radius:20px;
+            padding:26px;
+            min-height:260px;
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+            gap:18px;
+            box-shadow:0 12px 30px rgba(23, 105, 255, 0.18);
+        }
+        .runtime-card,
+        .chart-card{
+            background:rgba(255,255,255,0.95);
+            border-radius:16px;
+            padding:20px;
+            box-shadow:inset 0 0 0 1px rgba(23,105,255,0.12);
+            position:relative;
+            overflow:hidden;
+        }
+        .runtime-label,
+        .chart-label{
+            font-size:0.95rem;
+            color:#3f51b5;
+            margin-bottom:10px;
+            letter-spacing:0.3px;
+        }
+        .runtime-display{
+            font-size:2rem;
+            font-weight:700;
+            color:#0d47a1;
+            letter-spacing:0.05em;
+            margin-bottom:6px;
+            perspective: 600px;
+        }
+        .runtime-digits{
+            display:flex;
+            flex-wrap:wrap;
+            gap:4px;
+        }
+        .runtime-digit{
+            display:inline-flex;
+            min-width:24px;
+            justify-content:center;
+            align-items:center;
+            transition: transform 0.3s ease;
+            transform-style: preserve-3d;
+            backface-visibility: hidden;
+        }
+        .runtime-digit.flip{
+            animation: runtimeFlip 0.4s ease;
+        }
+        @keyframes runtimeFlip{
+            0%{
+                transform: rotateX(0deg);
+            }
+            50%{
+                transform: rotateX(-90deg);
+            }
+            100%{
+                transform: rotateX(0deg);
+            }
+        }
+        .runtime-hint{
+            font-size:0.85rem;
+            color:#556;
+        }
+        .runtime-block + .runtime-block{
+            margin-top:14px;
+            padding-top:14px;
+            border-top:1px dashed rgba(13,71,161,0.18);
+        }
+        .runtime-display.runtime-display-secondary{
+            font-size:2rem;
+        }
+        .chart-bars{
+            display:flex;
+            align-items:flex-end;
+            gap:10px;
+            min-height:120px;
+        }
+        .chart-bar{
+            flex:1;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:flex-end;
+            gap:6px;
+        }
+        .bar-fill{
+            width:100%;
+            border-radius:12px 12px 4px 4px;
+            background:linear-gradient(180deg,#42a5f5,#1e88e5);
+            transition:height 0.8s cubic-bezier(0.6, 0.05, 0.1, 0.95);
+            position:relative;
+            min-height:20px;
+        }
+        .bar-fill::after{
+            content:'';
+            position:absolute;
+            inset:5px;
+            border-radius:10px;
+            background:rgba(255,255,255,0.15);
+        }
+        .bar-value{
+            font-size:0.85rem;
+            color:#0d47a1;
+            font-weight:600;
+        }
+        .bar-label{
+            font-size:0.8rem;
+            color:#455a64;
+        }
+        .chart-legend{
+            margin-top:10px;
+            font-size:0.78rem;
+            color:#607d8b;
+        }
+        .chart-message{
+            width:100%;
+            text-align:center;
+            color:#607d8b;
+            font-size:0.85rem;
+        }
+        .chart-error{
+            width:100%;
+            text-align:center;
+            color:#d32f2f;
+            font-size:0.85rem;
+        }
+        .stats{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+            gap:12px;
+            margin-top:10px;
+        }
+        .stat{
+            background:white;
+            border-radius:12px;
+            padding:16px;
+            box-shadow:0 6px 14px rgba(0,0,0,0.06);
+        }
+        .stat h3{margin:0;font-size:0.95rem;color:#666;}
+        .stat p{margin:6px 0 0;font-size:1.3rem;font-weight:700;color:#1769ff;}
+        .features{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+            gap:16px;
+        }
+        .feature-card{
+            background:white;
+            border-radius:14px;
+            padding:18px;
+            box-shadow:0 6px 14px rgba(0,0,0,0.06);
+        }
+        .feature-card h4{margin:0 0 8px;color:#1769ff;}
+        .feature-card p{margin:0;color:#555;line-height:1.5;}
+        .cases{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+            gap:16px;
+        }
+        .case-card{
+            background:white;
+            border-radius:14px;
+            padding:18px;
+            box-shadow:0 6px 14px rgba(0,0,0,0.06);
+        }
+        .case-card .tag{
+            display:inline-block;
+            font-size:0.8rem;
+            background:#eef4ff;
+            color:#1769ff;
+            padding:4px 8px;
+            border-radius:10px;
+            margin-bottom:8px;
+        }
+        .case-card h4{margin:6px 0 8px;}
+        .case-card p{margin:0;color:#555;line-height:1.5;}
+
+        .card{
+            background:white;
+            padding:15px;
+            border-radius:12px;
+            box-shadow:0 4px 10px rgba(0,0,0,0.08);
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            transition:0.3s;
+        }
+        .card:hover{
+            transform:translateY(-3px);
+            box-shadow:0 6px 15px rgba(0,0,0,0.12);
+        }
+        .card img{
+            width:100%;
+            height:180px;
+            object-fit:cover;
+            border-radius:8px;
+        }
+        .card h3{
+            margin:10px 0 5px;
+            font-size:1.1rem;
+            color:#1769ff;
+        }
+        .card p{
+            margin:5px 0;
+            font-size:0.9rem;
+        }
+        .card .price{
+            margin-top:auto;
+            font-weight:700;
+            color:#e74c3c;
+            font-size:1.1rem;
+        }
+        .card .actions{
+            margin-top:10px;
+            width:100%;
+        }
+        .card .actions a{
+            display:inline-block;
+            width:100%;
+            text-align:center;
+            background:#1769ff;
+            color:#fff;
+            text-decoration:none;
+            padding:8px 0;
+            border-radius:8px;
+            font-weight:600;
+        }
+
+        footer{
+            text-align:center;
+            padding:15px 0;
+            background:#f0f4ff;
+            color:#444;
+            font-weight:600;
+        }
+        .announcement-card{
+            background:#fff;
+            border-radius:12px;
+            padding:14px 16px;
+            box-shadow:0 6px 14px rgba(0,0,0,0.06);
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:10px;
+        }
+        .announcement-card h4{margin:0 0 6px;color:#1769ff;}
+        .announcement-card p{margin:0;color:#666;font-size:0.9rem;}
+        .announcement-card a{
+            background:#1769ff;
+            color:#fff;
+            text-decoration:none;
+            padding:6px 12px;
+            border-radius:8px;
+            font-weight:600;
+            white-space:nowrap;
+        }
+        [data-theme="dark"] body{background:#0b1220;color:#e2e8f0;}
+        [data-theme="dark"] header{background:linear-gradient(90deg,#0f172a,#1e3a8a);}
+        [data-theme="dark"] nav{background:#0f172a;box-shadow:0 2px 6px rgba(0,0,0,0.35);}
+        [data-theme="dark"] nav a{color:#93c5fd;}
+        [data-theme="dark"] nav a::after{background-color:#60a5fa;}
+        [data-theme="dark"] .lang-switch button,
+        [data-theme="dark"] .theme-toggle button,
+        [data-theme="dark"] .button{background:#0b1220;border-color:#1f2a44;color:#93c5fd;}
+        [data-theme="dark"] .lang-switch button.active,
+        [data-theme="dark"] .theme-toggle button.active,
+        [data-theme="dark"] .button.secondary{background:#1f2937;color:#e2e8f0;border-color:#1f2a44;}
+        [data-theme="dark"] .hero-card,
+        [data-theme="dark"] .runtime-card,
+        [data-theme="dark"] .chart-card,
+        [data-theme="dark"] .publish-box,
+        [data-theme="dark"] .card,
+        [data-theme="dark"] .announcement-card,
+        [data-theme="dark"] .stat{background:#0f172a;color:#e2e8f0;box-shadow:0 10px 24px rgba(0,0,0,0.35);}
+        [data-theme="dark"] .hero-visual{background:linear-gradient(135deg,#0b1220,#0f172a);box-shadow:0 12px 30px rgba(0,0,0,0.4);}
+        [data-theme="dark"] .stat h3,
+        [data-theme="dark"] .announcement-card p,
+        [data-theme="dark"] .card p,
+        [data-theme="dark"] .feature-card p,
+        [data-theme="dark"] .case-card p,
+        [data-theme="dark"] .runtime-hint,
+        [data-theme="dark"] .chart-legend{color:#94a3b8;}
+        [data-theme="dark"] .stat p,
+        [data-theme="dark"] .announcement-card h4,
+        [data-theme="dark"] .card h3{color:#60a5fa;}
+        [data-theme="dark"] .card .price{color:#f87171;}
+        [data-theme="dark"] .publish-box input,
+        [data-theme="dark"] .publish-box textarea{background:#0b1220;border-color:#1f2a44;color:#e2e8f0;}
+        [data-theme="dark"] footer{background:#0f172a;color:#94a3b8;}
+    </style>
+</head>
+<body>
+
+<header>
+    <h1 data-i18n-text="siteCompanyName">杭州宝诗珠宝有限公司</h1>
+    <p data-i18n-text="siteWelcome">欢迎来到我们的网站</p>
+</header>
+
+<nav>
+    <div class="nav-left">
+        <a data-i18n-text="navHome" href="index.html">首页</a>
+        <a data-i18n-text="navProducts" href="#productSection">产品展示</a>
+        <a data-i18n-text="navContact" href="#contactSection">联系我们</a>
+        <a data-i18n-text="navMyPage" href="my.html">我的页面</a>
+        <a data-i18n-text="navMessages" href="messages.html">消息</a>
+        <a data-i18n-text="navShortVideos" href="short-videos.html">短视频</a>
+    </div>
+    <div class="nav-right">
+        <div class="lang-switch">
+            <button type="button" data-lang-btn="zh">中文</button>
+            <button type="button" data-lang-btn="en">English</button>
+        </div>
+        <div class="theme-toggle">
+            <button type="button" id="themeToggleBtn" data-i18n-text="themeToggleOn">深色模式</button>
+        </div>
+        <a data-i18n-text="navAdmin" href="admin/admin.html" id="adminBtn" style="display:none; background:#2ecc71; color:white; padding:8px 18px; border-radius:20px; font-weight:600; text-decoration:none;">管理员设置</a>
+        <a href="employee/orders.html" id="employeeBtn" data-i18n-text="navEmployee" style="display:none; background:#ff9800; color:white; padding:8px 18px; border-radius:20px; font-weight:600; text-decoration:none;margin-right:10px;">员工功能</a>
+        <a href="login.html" class="button" id="loginBtn">登录</a>
+        <a href="login.html" class="button" id="registerBtn">注册</a>
+    </div>
+</nav>
+
+<!-- ================== 公告 ================== -->
+<section class="section" id="announcementSection">
+    <h2 data-i18n-text="announcementTitle">公告</h2>
+    <div id="announcementList" style="display:flex;flex-direction:column;gap:10px;"></div>
+</section>
+
+<!-- ================== 头部展示 ================== -->
+<section class="hero">
+    <div class="hero-card">
+        <h2 data-i18n-text="heroTitle">让产品与服务被更多人看到</h2>
+        <p data-i18n-text="heroDescription">我们专注于企业数字化展示、品牌形象升级与线上获客。用稳定、清晰、可信的方式，把你的优势呈现给客户。</p>
+        <div class="hero-actions">
+            <a class="btn-primary" data-i18n-text="heroViewProducts" href="#productSection">查看产品</a>
+            <button class="btn-secondary" type="button" onclick="openConsult()" data-i18n-text="heroConsult">咨询合作</button>
+        </div>
+    </div>
+    <div class="stats">
+        <div class="stat"><h3 data-i18n-text="statsUsers">注册用户</h3><p id="statTotalUsers">-</p></div>
+        <div class="stat"><h3 data-i18n-text="statsProducts">产品总数</h3><p id="statTotalProducts">-</p></div>
+        <div class="stat"><h3 data-i18n-text="statsComments">评论总数</h3><p id="statTotalComments">-</p></div>
+        <div class="stat"><h3 data-i18n-text="statsTodayUsers">今日新增用户</h3><p id="statTodayUsers">-</p></div>
+    </div>
+</div>
+    <div class="hero-visual">
+        <div class="runtime-card">
+            <div class="runtime-block">
+                <div class="runtime-label" data-i18n-text="heroRunningTotal">网站运行总时间</div>
+                <div class="runtime-display">
+                    <span class="runtime-digits" id="runtimeValueTotal"></span>
+                </div>
+            </div>
+            <div class="runtime-block">
+                <div class="runtime-label" data-i18n-text="heroRunningSinceRestart">距离上一次重启</div>
+                <div class="runtime-display runtime-display-secondary">
+                    <span class="runtime-digits" id="runtimeValueSinceRestart"></span>
+                </div>
+            </div>
+            <div class="runtime-hint" data-i18n-text="runtimeHint">数据实时刷新，秒级更新</div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-label" data-i18n-text="activeUsers">活跃用户数（近7天）</div>
+            <div class="chart-bars" id="activeUserChart"></div>
+            <div class="chart-legend">按日去重签到/访问用户，自动拉取最新数据</div>
+        </div>
+    </div>
+</section>
+
+<!-- ================== 商品展示区域 ================== -->
+<section class="section" id="productSection">
+    <h2 data-i18n-text="productSectionTitle">产品展示</h2>
+    <p data-i18n-text="productSectionSubtitle" style="color:#666;margin:6px 0 16px;">精选产品与解决方案，满足不同行业场景需求。</p>
+    <main class="main" id="goodsContainer">
+    <!-- 商品卡片将由 JS 动态生成 -->
+    </main>
+
+    <div class="publish-box" id="publishBox" style="display:none;">
+        <h3 style="margin:0 0 6px;" data-i18n-text="publishTitle">发布产品</h3>
+        <input id="pubTitle" data-i18n-placeholder="placeholderProductTitle" placeholder="产品标题">
+        <textarea id="pubDesc" data-i18n-placeholder="placeholderProductDescription" placeholder="产品描述"></textarea>
+        <input id="pubPrice" data-i18n-placeholder="placeholderProductPrice" placeholder="价格（如 199.00）">
+        <input id="pubRemind" data-i18n-placeholder="publishRemindPlaceholder" placeholder="提醒谁看（可选，用户名）" list="pubRemindList">
+        <datalist id="pubRemindList"></datalist>
+        <label style="display:block;margin:6px 0;">
+            <span data-i18n-text="publishImageLabel">上传图片</span>
+            <input id="pubImage" type="file" accept="image/*" style="margin-top:6px;">
+        </label>
+        <button type="button" onclick="publishProduct()" data-i18n-text="publishButton">发布</button>
+        <div id="publishTip" style="color:#666;margin-top:6px;"></div>
+    </div>
+
+    <div class="publish-box" id="publishTipBox" style="display:none;">
+        <h3 style="margin:0 0 6px;" data-i18n-text="publishTitle">发布产品</h3>
+        <p id="publishTipText" style="margin:0;color:#666;"></p>
+    </div>
+</section>
+
+<!-- ================== 联系方式 ================== -->
+<section id="contactSection" style="max-width:900px;margin:0 auto;padding:20px;">
+    <h2 data-i18n-text="contactTitle">联系我们</h2>
+    <p><span data-i18n-text="labelEmail">邮箱:</span> bodawujiang2024@outlook.com</p>
+    <p><span data-i18n-text="labelPhone">电话:</span> 19550195863</p>
+</section>
+
+<footer data-i18n-text="footerCopyright">
+    © 2025 杭州宝诗珠宝有限公司 版权所有
+</footer>
+
+<script src="scripts/i18n.js"></script>
+<script>
+    const ACTIVE_USER_CHART_DAYS = 7;
+    const ACTIVE_CHART_REFRESH_MS = 60000;
+    const RUNTIME_FLIP_MS = 400;
+    const runtimeClocks = new Map();
+    let activeChartInterval = null;
+    const translate = key => (window.appI18n ? window.appI18n.translateKey(key) : '');
+
+    function initThemeToggle(){
+        const btn = document.getElementById('themeToggleBtn');
+        if (!btn) return;
+        const key = 'appTheme';
+        const getTheme = () => {
+            try { return localStorage.getItem(key) || 'light'; } catch { return 'light'; }
+        };
+        const setTheme = theme => {
+            document.documentElement.dataset.theme = theme;
+            try { localStorage.setItem(key, theme); } catch {}
+            updateThemeButton(theme);
+        };
+        const updateThemeButton = theme => {
+            const translateKey = window.appI18n ? appI18n.translateKey : (k, f) => (f || '');
+            const nextLabel = theme === 'dark'
+                ? translateKey('themeToggleOff', '浅色模式')
+                : translateKey('themeToggleOn', '深色模式');
+            btn.textContent = nextLabel;
+            btn.classList.toggle('active', theme === 'dark');
+        };
+        btn.addEventListener('click', () => {
+            const next = getTheme() === 'dark' ? 'light' : 'dark';
+            setTheme(next);
+        });
+        setTheme(getTheme());
+        document.addEventListener('appLanguageChange', () => updateThemeButton(getTheme()));
+    }
+
+    // ================== 登录状态渲染 ==================
+    async function renderAuth(){
+        const loginBtn = document.getElementById('loginBtn');
+        const registerBtn = document.getElementById('registerBtn');
+        const adminBtn = document.getElementById('adminBtn');
+        const employeeBtn = document.getElementById('employeeBtn');
+
+        try {
+            const res = await fetch('/my', { credentials: 'include' });
+            const data = await res.json();
+
+            if (data && data.username) {
+                // 已登录：隐藏登录/注册
+                loginBtn.style.display = 'none';
+                registerBtn.style.display = 'none';
+
+                // 管理员按钮可见
+                if (data.role === 'admin' || data.role === 'super_admin') {
+                    adminBtn.style.display = 'inline-block';
+                } else {
+                    adminBtn.style.display = 'none';
+                }
+                if (employeeBtn) {
+                    if (['employee','admin','super_admin'].includes(data.role)) {
+                        employeeBtn.style.display = 'inline-block';
+                    } else {
+                        employeeBtn.style.display = 'none';
+                    }
+                }
+
+                renderPublish(data);
+            } else {
+                // 未登录
+                loginBtn.style.display = 'inline-block';
+                registerBtn.style.display = 'inline-block';
+                adminBtn.style.display = 'none';
+                if (employeeBtn) employeeBtn.style.display = 'none';
+                renderPublish(null);
+            }
+        } catch (e) {
+            // 网络异常时保持默认显示
+            loginBtn.style.display = 'inline-block';
+            registerBtn.style.display = 'inline-block';
+            adminBtn.style.display = 'none';
+            if (employeeBtn) employeeBtn.style.display = 'none';
+            renderPublish(null);
+        }
+
+        // 如果未登录前台，但后台已登录，则补显管理员/员工入口
+        if (loginBtn.style.display !== 'none') {
+            try {
+                const adminRes = await fetch('/admin/whoami', { credentials: 'include' });
+                if (adminRes.ok) {
+                    const adminData = await adminRes.json();
+                    if (adminData && ['admin','super_admin'].includes(adminData.role)) {
+                        adminBtn.style.display = 'inline-block';
+                        if (employeeBtn) employeeBtn.style.display = 'inline-block';
+                    }
+                }
+            } catch {}
+        }
+    }
+
+    function renderPublish(user){
+        const box = document.getElementById('publishBox');
+        const tipBox = document.getElementById('publishTipBox');
+        const tipText = document.getElementById('publishTipText');
+        if (!box || !tipBox) return;
+
+        if (!user || !user.username) {
+            box.style.display = 'none';
+            tipBox.style.display = 'block';
+            tipText.innerText = translate('publishPrompt') || '登录后可发布产品（普通用户需等级 ≥ 10）。';
+            return;
+        }
+
+        const canPost = user.role === 'admin' || user.role === 'super_admin' || (user.role === 'user' && (user.level || 0) >= 10);
+        if (canPost) {
+            box.style.display = 'block';
+            tipBox.style.display = 'none';
+        } else {
+            box.style.display = 'none';
+            tipBox.style.display = 'block';
+            const template = translate('levelRequirement') || `当前等级：${user.level || 0}，普通用户需等级 ≥ 10 才能发布。`;
+            tipText.innerText = template.replace('{level}', user.level || 0);
+        }
+    }
+
+    // 主页统计
+    async function loadPublicStats(){
+        try {
+            const res = await fetch('/api/publicStats');
+            const data = await res.json();
+            if (data.error) return;
+            document.getElementById('statTotalUsers').innerText = data.totalUsers ?? 0;
+            document.getElementById('statTotalProducts').innerText = data.totalProducts ?? 0;
+            document.getElementById('statTotalComments').innerText = data.totalComments ?? 0;
+            document.getElementById('statTodayUsers').innerText = data.todayUsers ?? 0;
+            const serverStartTs = typeof data.serverStartTimestamp === 'number' ? data.serverStartTimestamp : null;
+            const siteFirstStartTs = typeof data.siteFirstStartTimestamp === 'number' ? data.siteFirstStartTimestamp : null;
+            if (siteFirstStartTs) startRuntimeClock('runtimeValueTotal', siteFirstStartTs);
+            if (serverStartTs) startRuntimeClock('runtimeValueSinceRestart', serverStartTs);
+        } catch {}
+    }
+
+    function startRuntimeClock(digitsElementId, startTimestamp) {
+        if (!digitsElementId) return;
+        if (typeof startTimestamp !== 'number') return;
+        const digitsElement = document.getElementById(digitsElementId);
+        if (!digitsElement) return;
+
+        const prev = runtimeClocks.get(digitsElementId);
+        if (prev?.rafId) cancelAnimationFrame(prev.rafId);
+
+        const initValue = formatRuntimeValue(Date.now() - startTimestamp);
+        updateRuntimeDigits(digitsElement, initValue);
+
+        const state = {
+            rafId: null,
+            lastValue: initValue,
+            startTimestamp
+        };
+        runtimeClocks.set(digitsElementId, state);
+
+        function tick() {
+            const diff = Date.now() - startTimestamp;
+            const formatted = formatRuntimeValue(diff);
+            if (formatted !== state.lastValue) {
+                updateRuntimeDigits(digitsElement, formatted);
+                state.lastValue = formatted;
+            }
+            state.rafId = requestAnimationFrame(tick);
+        }
+
+        tick();
+    }
+
+    function formatRuntimeValue(ms) {
+        const totalSeconds = Math.floor(ms / 1000);
+        const days = Math.floor(totalSeconds / 86400);
+        const remainder = totalSeconds % 86400;
+        const hours = Math.floor(remainder / 3600);
+        const minutes = Math.floor((remainder % 3600) / 60);
+        const seconds = remainder % 60;
+        const dayUnit = translate('runtimeDayUnitShort') || '天';
+        return `${days}${dayUnit} ${pad2(hours)}:${pad2(minutes)}:${pad2(seconds)}`;
+    }
+
+    function pad2(num) {
+        return String(num).padStart(2, '0');
+    }
+
+    function updateRuntimeDigits(digitsElement, value) {
+        if (!digitsElement) return;
+        const chars = value.split('');
+        while (digitsElement.children.length < chars.length) {
+            digitsElement.appendChild(createDigitSpan(''));
+        }
+        while (digitsElement.children.length > chars.length) {
+            digitsElement.removeChild(digitsElement.lastChild);
+        }
+        chars.forEach((ch, idx) => {
+            const span = digitsElement.children[idx];
+            const current = span.dataset.char || '';
+            if (current === ch) return;
+            span.dataset.char = ch;
+            animateDigitFlip(span, ch);
+        });
+    }
+
+    function createDigitSpan(char) {
+        const span = document.createElement('span');
+        span.className = 'runtime-digit';
+        span.dataset.char = char;
+        span.textContent = char;
+        return span;
+    }
+
+    function animateDigitFlip(span, nextChar) {
+        span.classList.remove('flip');
+        void span.offsetWidth;
+        span.classList.add('flip');
+        setTimeout(() => {
+            span.textContent = nextChar;
+        }, RUNTIME_FLIP_MS / 2);
+        setTimeout(() => {
+            span.classList.remove('flip');
+        }, RUNTIME_FLIP_MS);
+    }
+
+    async function loadActiveUserChart(){
+        const container = document.getElementById('activeUserChart');
+        if (!container) return;
+        container.innerHTML = '<div class="chart-message">加载中...</div>';
+        try {
+            const res = await fetch(`/api/activeUsersBars?days=${ACTIVE_USER_CHART_DAYS}`);
+            const data = await res.json();
+            if (data.error) throw new Error(data.error);
+            const rows = Array.isArray(data.rows) ? data.rows : [];
+            const period = Number(data.days) || ACTIVE_USER_CHART_DAYS;
+            const today = new Date();
+            const timeline = [];
+            const rowMap = new Map(rows.map(item => [item.day, Number(item.active) || 0]));
+            for (let i = period - 1; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(today.getDate() - i);
+                const key = date.toISOString().slice(0, 10);
+                const label = `${date.getMonth() + 1}/${date.getDate()}`;
+                const value = rowMap.get(key) ?? 0;
+                timeline.push({ label, value });
+            }
+            const values = timeline.map(item => item.value);
+            const maxValue = Math.max(1, ...values);
+            container.innerHTML = timeline
+                .map(item => {
+                    const heightPercent = Math.round((item.value / maxValue) * 100);
+                    return `
+                        <div class="chart-bar">
+                            <div class="bar-fill" data-height="${heightPercent}%"></div>
+                            <span class="bar-value">${item.value}</span>
+                            <span class="bar-label">${item.label}</span>
+                        </div>
+                    `;
+                })
+                .join('');
+            animateBarFills(container);
+        } catch (err) {
+            console.error(err);
+            container.innerHTML = '<div class="chart-error">加载失败</div>';
+        }
+    }
+
+    function animateBarFills(container){
+        const fills = container.querySelectorAll('.bar-fill');
+        fills.forEach(fill => {
+            const target = fill.dataset.height || '0%';
+            fill.style.height = '0%';
+            requestAnimationFrame(() => {
+                fill.style.height = target;
+            });
+        });
+    }
+
+    async function loadAnnouncements(){
+        const list = document.getElementById('announcementList');
+        if (!list) return;
+        list.innerHTML = '';
+        try {
+            const res = await fetch('/api/announcements');
+            const rows = await res.json();
+            if (!Array.isArray(rows) || rows.length === 0) {
+                list.innerHTML = `<div style="color:#999;">${translate('noAnnouncements') || '暂无公告'}</div>`;
+                return;
+            }
+            rows.forEach(a => {
+                const div = document.createElement('div');
+                div.className = 'announcement-card';
+                const content = (a.content || '').slice(0, 60);
+                div.innerHTML = `
+                    <div>
+                        <h4>${a.title}</h4>
+                        <p>${content}${a.content && a.content.length > 60 ? '...' : ''}</p>
+                    </div>
+                    <a href="announcement.html?id=${a.id}">公告详情</a>
+                `;
+                list.appendChild(div);
+            });
+        } catch {
+            list.innerHTML = `<div style="color:#999;">${translate('announcementLoadFailed') || '公告加载失败'}</div>`;
+        }
+    }
+
+    // 加载商品
+    async function loadGoods(){
+        const container = document.getElementById('goodsContainer');
+        container.innerHTML = '';
+        try {
+            const resp = await fetch('/api/products', {
+                credentials: 'include'
+            });
+
+            const goods = await resp.json();
+
+            if(goods.length === 0){
+                container.innerHTML = `<p style="text-align:center;color:#999;">${translate('emptyProducts') || '暂无商品展示'}</p>`;
+                return;
+            }
+
+            goods.forEach(g => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                const safeTitle = g.title || '未命名产品';
+                let priceText = '';
+                if (g.price !== undefined && g.price !== null) {
+                    const priceNum = Number(g.price);
+                    if (Number.isFinite(priceNum) && priceNum > 0) {
+                        priceText = `￥${priceNum.toFixed(2)}`;
+                    } else {
+                        priceText = '面议';
+                    }
+                }
+                const authorLabel = translate('productAuthorLabel') || '发布人：';
+                const authorText = g.author ? `${authorLabel}${g.author}` : `${authorLabel}${translate('commentFallbackUser') || '未知'}`;
+                card.innerHTML = `
+                <img src="${g.image}" alt="${safeTitle}">
+                <h3>${safeTitle}</h3>
+                <p>${g.description || ''}</p>
+                <p style="color:#777;font-size:0.85rem;margin:6px 0 0;">${authorText}</p>
+                <p class="price">${priceText}</p>
+                <div class="actions">
+                    <a href="product.html?id=${g.id}">${translate('viewDetailBtn') || '查看详情'}</a>
+                </div>
+            `;
+                container.appendChild(card);
+            });
+        } catch(err){
+            container.innerHTML = `<p style="text-align:center;color:red;">${translate('productsLoadError') || '商品加载失败'}</p>`;
+            console.error(err);
+        }
+    }
+
+    // 页面加载时渲染
+    window.addEventListener('DOMContentLoaded', () => {
+        initThemeToggle();
+        if (window.appI18n) {
+            window.appI18n.initLanguageToggle();
+            document.addEventListener('appLanguageChange', () => loadGoods());
+        }
+        renderAuth();
+        loadPublicStats();
+        loadGoods();
+        loadAnnouncements();
+        loadActiveUserChart();
+        if (activeChartInterval) clearInterval(activeChartInterval);
+        activeChartInterval = setInterval(loadActiveUserChart, ACTIVE_CHART_REFRESH_MS);
+        setupUserSearch('pubRemind', 'pubRemindList');
+    });
+
+    window.addEventListener('beforeunload', () => {
+        if (activeChartInterval) clearInterval(activeChartInterval);
+        runtimeClocks.forEach(state => {
+            if (state?.rafId) cancelAnimationFrame(state.rafId);
+        });
+        runtimeClocks.clear();
+    });
+
+    let userSearchTimer = null;
+    function setupUserSearch(inputId, listId){
+        const input = document.getElementById(inputId);
+        const list = document.getElementById(listId);
+        if (!input || !list) return;
+        input.addEventListener('input', () => {
+            const q = input.value.trim();
+            if (userSearchTimer) clearTimeout(userSearchTimer);
+            userSearchTimer = setTimeout(async () => {
+                if (!q) { list.innerHTML = ''; return; }
+                try {
+                    const res = await fetch(`/api/userSearch?q=${encodeURIComponent(q)}`, { credentials:'include' });
+                    const rows = await res.json();
+                    list.innerHTML = '';
+                    if (!Array.isArray(rows)) return;
+                    rows.forEach(u => {
+                        const option = document.createElement('option');
+                        option.value = u.username;
+                        option.label = u.nickname ? `${u.username}（${u.nickname}）` : u.username;
+                        list.appendChild(option);
+                    });
+                } catch {}
+            }, 250);
+        });
+    }
+
+    async function publishProduct(){
+        const title = document.getElementById('pubTitle').value.trim();
+        const description = document.getElementById('pubDesc').value.trim();
+        const price = document.getElementById('pubPrice').value.trim();
+        const image = document.getElementById('pubImage').files[0];
+        const remindTo = document.getElementById('pubRemind').value.trim();
+        if (!title) return alert('请输入标题');
+
+        const form = new FormData();
+        form.append('title', title);
+        form.append('description', description);
+        form.append('price', price);
+        form.append('remind_to', remindTo);
+        if (image) form.append('image', image);
+
+        const res = await fetch('/api/publicAddProduct', {
+            method: 'POST',
+            credentials: 'include',
+            body: form
+        });
+        const data = await res.json();
+        if (!data.success) return alert(data.message || '发布失败');
+        document.getElementById('pubTitle').value = '';
+        document.getElementById('pubDesc').value = '';
+        document.getElementById('pubPrice').value = '';
+        document.getElementById('pubRemind').value = '';
+        document.getElementById('pubImage').value = '';
+        alert('发布成功');
+        loadGoods();
+    }
+
+    function openConsult(){
+        alert('请在下方联系方式中联系我们，我们会尽快回复。');
+        const section = document.getElementById('contactSection');
+        if (section) section.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // 每30秒刷新一次，实现和后台联动
+    setInterval(loadGoods, 30000);
+</script>
+
+</body>
+</html>

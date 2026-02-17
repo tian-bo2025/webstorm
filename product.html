@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>产品详情</title>
+    <style>
+        body{font-family:"Microsoft YaHei",Arial,sans-serif;margin:0;background:#f9fafc;color:#333;}
+        .topbar{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.08);padding:12px 20px;}
+        .topbar-inner{max-width:1000px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;}
+        .topbar a{color:#1769ff;text-decoration:none;font-weight:600;}
+        .theme-toggle-btn{border:1px solid #d6e5ff;border-radius:999px;background:#fff;color:#1769ff;padding:6px 14px;font-weight:600;cursor:pointer;}
+        .theme-toggle-btn.active{background:#1769ff;color:#fff;border-color:#1769ff;}
+        .container{max-width:1000px;margin:20px auto;padding:0 15px;}
+        .card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 6px 14px rgba(0,0,0,0.08);}
+        .product{display:grid;grid-template-columns:1fr 1.2fr;gap:20px;}
+        .product img{width:100%;height:280px;object-fit:cover;border-radius:12px;}
+        .price{color:#e74c3c;font-size:1.4rem;font-weight:700;margin:8px 0;}
+        .comments{margin-top:20px;}
+        .comment{background:#f7f9ff;border-radius:10px;padding:10px 12px;margin-bottom:8px;}
+        .comment .meta{font-size:0.85rem;color:#666;margin-bottom:6px;}
+        textarea{width:100%;min-height:80px;border-radius:8px;border:1px solid #ccc;padding:8px;box-sizing:border-box;}
+        button{background:#1769ff;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;margin-top:8px;}
+        .rating-label{
+            display:inline-flex;
+            align-items:center;
+            gap:4px;
+            font-weight:600;
+        }
+        .rating-value{
+            font-weight:700;
+        }
+        @media(max-width:800px){.product{grid-template-columns:1fr;}}
+        [data-theme="dark"] body{background:#0b1220;color:#e2e8f0;}
+        [data-theme="dark"] .topbar{background:#0f172a;box-shadow:0 2px 6px rgba(0,0,0,0.4);}
+        [data-theme="dark"] .topbar a{color:#93c5fd;}
+        [data-theme="dark"] .theme-toggle-btn{background:#0b1220;border-color:#1f2a44;color:#93c5fd;}
+        [data-theme="dark"] .theme-toggle-btn.active{background:#1f2937;color:#e2e8f0;border-color:#1f2a44;}
+        [data-theme="dark"] .card,
+        [data-theme="dark"] .comment{background:#0f172a;color:#e2e8f0;box-shadow:0 6px 14px rgba(0,0,0,0.35);}
+        [data-theme="dark"] .comment .meta,
+        [data-theme="dark"] #commentTip{color:#94a3b8;border-color:#1f2a44;background:#0b1220;}
+        [data-theme="dark"] textarea,
+        [data-theme="dark"] input{background:#0b1220;border-color:#1f2a44;color:#e2e8f0;}
+        [data-theme="dark"] .price{color:#f87171;}
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div class="topbar-inner">
+            <a href="index.html" data-i18n-text="backToHome">回到主页</a>
+            <div style="display:flex;gap:10px;align-items:center;">
+                <a href="my.html" data-i18n-text="navMyPage">我的页面</a>
+                <button type="button" id="themeToggleBtn" class="theme-toggle-btn" data-i18n-text="themeToggleOn">深色模式</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <div class="product">
+                <img id="pImage" src="" alt="产品图片">
+                <div>
+                    <h2 id="pTitle">加载中...</h2>
+                    <div class="price" id="pPrice"></div>
+                    <div style="color:#666;margin:6px 0;" id="pAuthor"></div>
+                    <p id="pDesc"></p>
+                </div>
+            </div>
+
+            <div class="comments">
+                <h3 data-i18n-text="commentTitle">产品评论</h3>
+                <div id="commentList"></div>
+
+                <div id="commentBox" style="display:none;">
+                    <label style="display:block;margin:6px 0;">
+                        <span data-i18n-text="rateLabel">评分：</span>
+                    </label>
+                    <div id="ratingBox" style="display:flex;gap:6px;margin-bottom:8px;">
+                        <label><input type="radio" name="rating" value="5" checked> <span class="rating-label"><span class="rating-value">5</span><span data-i18n-text="ratingUnit">分</span></span></label>
+                        <label><input type="radio" name="rating" value="4"> <span class="rating-label"><span class="rating-value">4</span><span data-i18n-text="ratingUnit">分</span></span></label>
+                        <label><input type="radio" name="rating" value="3"> <span class="rating-label"><span class="rating-value">3</span><span data-i18n-text="ratingUnit">分</span></span></label>
+                        <label><input type="radio" name="rating" value="2"> <span class="rating-label"><span class="rating-value">2</span><span data-i18n-text="ratingUnit">分</span></span></label>
+                        <label><input type="radio" name="rating" value="1"> <span class="rating-label"><span class="rating-value">1</span><span data-i18n-text="ratingUnit">分</span></span></label>
+                    </div>
+                    <input id="commentRemind" placeholder="提醒谁看（可选，用户名）" list="commentRemindList" style="width:100%;margin-bottom:8px;padding:8px;border-radius:6px;border:1px solid #ccc;" data-i18n-placeholder="publishRemindPlaceholder">
+                    <datalist id="commentRemindList"></datalist>
+                    <textarea id="commentInput" placeholder="请输入评论内容" data-i18n-placeholder="commentPlaceholder"></textarea>
+                    <button onclick="submitComment()" data-i18n-text="commentSend">发布评论</button>
+                </div>
+
+                <div id="commentTip" style="background:#f7f9ff;border:1px dashed #bcd2ff;color:#444;margin-top:10px;padding:10px;border-radius:8px;"></div>
+                <div id="commentActions" style="display:none;margin-top:8px;">
+                    <a href="login.html" style="color:#1769ff;text-decoration:none;font-weight:600;" data-i18n-text="loginPrompt">去登录</a>
+                    <span style="color:#999;margin:0 6px;">|</span>
+                    <a href="my.html" style="color:#1769ff;text-decoration:none;font-weight:600;" data-i18n-text="goSignin">去签到</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script src="scripts/i18n.js"></script>
+<script>
+    const PRODUCT_TRANSLATIONS = {
+        zh: {
+            backToHome: '回到主页',
+            goSignin: '去签到',
+            productNotFound: '产品不存在',
+            commentEmpty: '暂无评论'
+        },
+        en: {
+            backToHome: 'Back to home',
+            goSignin: 'Go check-in',
+            productNotFound: 'Product not found',
+            commentEmpty: 'No comments yet'
+        }
+    };
+    if (window.appI18n) {
+        appI18n.registerTranslations(PRODUCT_TRANSLATIONS);
+        appI18n.translatePage();
+        document.addEventListener('appLanguageChange', () => appI18n.translatePage());
+    }
+</script>
+<script>
+    function initThemeToggle(){
+        const btn = document.getElementById('themeToggleBtn');
+        if (!btn) return;
+        const key = 'appTheme';
+        const getTheme = () => {
+            try { return localStorage.getItem(key) || 'light'; } catch { return 'light'; }
+        };
+        const setTheme = theme => {
+            document.documentElement.dataset.theme = theme;
+            try { localStorage.setItem(key, theme); } catch {}
+            updateThemeButton(theme);
+        };
+        const updateThemeButton = theme => {
+            const translateKey = window.appI18n ? appI18n.translateKey : (k, f) => (f || '');
+            const nextLabel = theme === 'dark'
+                ? translateKey('themeToggleOff', '浅色模式')
+                : translateKey('themeToggleOn', '深色模式');
+            btn.textContent = nextLabel;
+            btn.classList.toggle('active', theme === 'dark');
+        };
+        btn.addEventListener('click', () => {
+            const next = getTheme() === 'dark' ? 'light' : 'dark';
+            setTheme(next);
+        });
+        setTheme(getTheme());
+        document.addEventListener('appLanguageChange', () => updateThemeButton(getTheme()));
+    }
+
+    initThemeToggle();
+    const translate = key => (window.appI18n ? window.appI18n.translateKey(key) : '');
+    const params = new URLSearchParams(window.location.search);
+    const productId = params.get('id');
+
+    async function loadProduct(){
+        const res = await fetch(`/api/products/${productId}`);
+        const data = await res.json();
+        if (data.error) { alert('产品不存在'); return; }
+        document.getElementById('pTitle').innerText = data.title || '未命名产品';
+        document.getElementById('pDesc').innerText = data.description || '';
+        document.getElementById('pImage').src = data.image || '';
+        if (data.price && Number(data.price) > 0) {
+            document.getElementById('pPrice').innerText = '￥' + Number(data.price).toFixed(2);
+        } else {
+            document.getElementById('pPrice').innerText = '面议';
+        }
+        document.getElementById('pAuthor').innerText = data.author ? `发布人：${data.author}` : '发布人：未知';
+    }
+
+    async function loadComments(){
+        const res = await fetch(`/api/comments?productId=${productId}`);
+        const list = await res.json();
+        const box = document.getElementById('commentList');
+        box.innerHTML = '';
+        if (!Array.isArray(list) || list.length === 0) {
+            box.innerHTML = '<div style="color:#999;">暂无评论</div>';
+            return;
+        }
+        list.forEach(c => {
+            const div = document.createElement('div');
+            div.className = 'comment';
+            const name = c.nickname || c.username || '用户';
+            const stars = '★'.repeat(c.rating || 0) + '☆'.repeat(5 - (c.rating || 0));
+            const remind = c.remind_to ? ` · 提醒：${c.remind_to}` : '';
+            div.innerHTML = `<div class="meta">${name} · ${c.created_at} · ${stars}${remind}</div><div>${c.content}</div>`;
+            box.appendChild(div);
+        });
+    }
+
+    async function checkPermission(){
+        const me = await fetch('/my', { credentials:'include' }).then(r=>r.json()).catch(()=>({}));
+        const tip = document.getElementById('commentTip');
+        const actions = document.getElementById('commentActions');
+        const box = document.getElementById('commentBox');
+        if (!me.username) {
+            tip.innerText = '你尚未登录，登录后即可查看等级并参与评论。';
+            actions.style.display = 'block';
+            return;
+        }
+        if (me.role !== 'user') {
+            box.style.display = 'block';
+            tip.innerText = '管理员和员工可直接评论';
+            actions.style.display = 'none';
+        } else if ((me.level || 0) > 10) {
+            box.style.display = 'block';
+            tip.innerText = `当前等级：${me.level}（已满足评论条件）`;
+            actions.style.display = 'none';
+        } else {
+            tip.innerText = `当前等级：${me.level || 0}（普通用户需 > 10 级才可评论）`;
+            actions.style.display = 'block';
+        }
+    }
+
+    async function submitComment(){
+        const content = document.getElementById('commentInput').value.trim();
+        if (!content) return alert('请输入评论内容');
+        const rating = document.querySelector('input[name="rating"]:checked')?.value || 5;
+        const remind_to = document.getElementById('commentRemind').value.trim();
+        const res = await fetch('/api/comments', {
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            credentials:'include',
+            body: JSON.stringify({ productId, content, rating, remind_to })
+        });
+        const data = await res.json();
+        if (!data.success) return alert(data.message || '评论失败');
+        document.getElementById('commentInput').value = '';
+        document.getElementById('commentRemind').value = '';
+        loadComments();
+    }
+
+    let userSearchTimer = null;
+    function setupUserSearch(inputId, listId){
+        const input = document.getElementById(inputId);
+        const list = document.getElementById(listId);
+        if (!input || !list) return;
+        input.addEventListener('input', () => {
+            const q = input.value.trim();
+            if (userSearchTimer) clearTimeout(userSearchTimer);
+            userSearchTimer = setTimeout(async () => {
+                if (!q) { list.innerHTML = ''; return; }
+                try {
+                    const res = await fetch(`/api/userSearch?q=${encodeURIComponent(q)}`, { credentials:'include' });
+                    const rows = await res.json();
+                    list.innerHTML = '';
+                    if (!Array.isArray(rows)) return;
+                    rows.forEach(u => {
+                        const option = document.createElement('option');
+                        option.value = u.username;
+                        option.label = u.nickname ? `${u.username}（${u.nickname}）` : u.username;
+                        list.appendChild(option);
+                    });
+                } catch {}
+            }, 250);
+        });
+    }
+
+    if (productId) {
+        loadProduct();
+        loadComments();
+        checkPermission();
+        setupUserSearch('commentRemind', 'commentRemindList');
+    } else {
+        alert('缺少产品ID');
+    }
+</script>
+</body>
+</html>

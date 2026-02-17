@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员登录</title>
+    <style>
+        body { font-family:"Microsoft YaHei",Arial,sans-serif; background:#f5f5f5; padding:30px; margin:0; }
+        .box { max-width:420px; margin:0 auto; background:#fff; padding:18px; border-radius:10px; box-shadow:0 0 10px rgba(0,0,0,0.1); }
+        h2 { text-align:center; margin:8px 0 14px; }
+        .hint { font-size:12px; color:#666; margin:0 0 12px; line-height:1.4; }
+        input { width:100%; padding:10px; margin:10px 0; border:1px solid #ccc; border-radius:5px; box-sizing:border-box; }
+        button { width:100%; padding:10px; background:#1769ff; color:#fff; border:none; border-radius:5px; cursor:pointer; }
+        button:hover { background:#0d47a1; }
+        .row { display:flex; gap:10px; justify-content:space-between; align-items:center; margin-bottom:10px; }
+        .row .lang-buttons { display:flex; gap:10px; }
+        .row button { width:auto; padding:6px 10px; background:#eee; color:#333; }
+        .row button:hover { background:#e0e0e0; }
+        .theme-toggle-btn { background:#fff; color:#1769ff; border:1px solid #d6e5ff; border-radius:999px; font-weight:600; }
+        .theme-toggle-btn.active { background:#1769ff; color:#fff; }
+        [data-theme="dark"] body { background:#0b1220; color:#e2e8f0; }
+        [data-theme="dark"] .box { background:#0f172a; box-shadow:0 0 16px rgba(0,0,0,0.5); }
+        [data-theme="dark"] input { background:#0b1220; border-color:#1f2a44; color:#e2e8f0; }
+        [data-theme="dark"] button { background:#1e40af; color:#fff; }
+        [data-theme="dark"] button:hover { background:#1e3a8a; }
+        [data-theme="dark"] .row button { background:#1f2937; color:#e2e8f0; }
+        [data-theme="dark"] .row button:hover { background:#111827; }
+        [data-theme="dark"] .theme-toggle-btn { background:#0b1220; color:#93c5fd; border-color:#1f2a44; }
+        [data-theme="dark"] .theme-toggle-btn.active { background:#1f2937; color:#e2e8f0; border-color:#1f2a44; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <div class="row">
+        <div class="lang-buttons">
+            <button type="button" data-lang-btn="zh">中文</button>
+            <button type="button" data-lang-btn="en">English</button>
+        </div>
+        <button type="button" id="themeToggleBtn" class="theme-toggle-btn" data-i18n-text="themeToggleOn">深色模式</button>
+    </div>
+
+    <h2 data-i18n-text="adminLoginTitle">管理员登录</h2>
+    <p class="hint" data-i18n-text="adminLoginHint">此登录只用于后台（/admin），不会覆盖前台登录状态。</p>
+
+    <input id="loginUsername" data-i18n-placeholder="placeholderUsername" placeholder="用户名">
+    <input id="loginPassword" type="password" data-i18n-placeholder="placeholderPassword" placeholder="密码">
+    <button type="button" onclick="adminLogin()" data-i18n-text="adminLoginButton">登录</button>
+</div>
+
+<script src="../scripts/i18n.js"></script>
+<script>
+    const ADMIN_LOGIN_TRANSLATIONS = {
+        zh: {
+            adminLoginTitle: '管理员登录',
+            adminLoginHint: '此登录只用于后台（/admin），不会覆盖前台登录状态。',
+            placeholderUsername: '用户名',
+            placeholderPassword: '密码',
+            adminLoginButton: '登录',
+            loginEmpty: '用户名或密码不能为空',
+            loginFail: '登录失败',
+            themeToggleOn: '深色模式',
+            themeToggleOff: '浅色模式'
+        },
+        en: {
+            adminLoginTitle: 'Admin login',
+            adminLoginHint: 'This login is for /admin only and will not overwrite the frontend session.',
+            placeholderUsername: 'Username',
+            placeholderPassword: 'Password',
+            adminLoginButton: 'Log in',
+            loginEmpty: 'Username or password cannot be empty',
+            loginFail: 'Login failed',
+            themeToggleOn: 'Dark mode',
+            themeToggleOff: 'Light mode'
+        }
+    };
+    if (window.appI18n) {
+        appI18n.registerTranslations(ADMIN_LOGIN_TRANSLATIONS);
+        appI18n.initLanguageToggle();
+    }
+
+    function initThemeToggle() {
+        const btn = document.getElementById('themeToggleBtn');
+        if (!btn) return;
+        const key = 'appTheme';
+        const getTheme = () => {
+            try { return localStorage.getItem(key) || 'light'; } catch { return 'light'; }
+        };
+        const updateThemeButton = theme => {
+            const translateKey = window.appI18n ? appI18n.translateKey : (k, f) => (f || '');
+            const nextLabel = theme === 'dark'
+                ? translateKey('themeToggleOff', '浅色模式')
+                : translateKey('themeToggleOn', '深色模式');
+            btn.textContent = nextLabel;
+            btn.classList.toggle('active', theme === 'dark');
+        };
+        const setTheme = theme => {
+            document.documentElement.dataset.theme = theme;
+            try { localStorage.setItem(key, theme); } catch {}
+            updateThemeButton(theme);
+        };
+        btn.addEventListener('click', () => {
+            const next = getTheme() === 'dark' ? 'light' : 'dark';
+            setTheme(next);
+        });
+        setTheme(getTheme());
+        document.addEventListener('appLanguageChange', () => updateThemeButton(getTheme()));
+    }
+
+    document.addEventListener('DOMContentLoaded', initThemeToggle);
+
+    function getSafeNext() {
+        const params = new URLSearchParams(window.location.search);
+        const next = (params.get('next') || '').trim();
+        if (!next) return null;
+        const lower = next.toLowerCase();
+        if (lower.startsWith('http://') || lower.startsWith('https://') || lower.startsWith('//')) return null;
+        if (next.includes('\\\\') || next.includes('\\')) return null;
+        if (next.includes('..')) return null;
+        if (next.startsWith('/')) return null;
+        return next;
+    }
+
+    async function adminLogin() {
+        const translateKey = window.appI18n ? appI18n.translateKey : (k, f) => (f || '');
+        const username = document.getElementById('loginUsername').value.trim();
+        const password = document.getElementById('loginPassword').value.trim();
+        if (!username || !password) {
+            alert(translateKey('loginEmpty', '用户名或密码不能为空'));
+            return;
+        }
+
+        const res = await fetch('/admin/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ username, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (data.success) {
+            window.location.href = getSafeNext() || 'admin.html#settings';
+            return;
+        }
+        alert(data.error || translateKey('loginFail', '登录失败'));
+    }
+</script>
+</body>
+</html>

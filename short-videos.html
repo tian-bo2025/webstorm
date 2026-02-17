@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n-text="shortVideoPageTitle">短视频展示</title>
+    <script src="scripts/i18n.js"></script>
+    <style>
+        :root{
+            --bg:#f5f7fb;
+            --surface:#ffffff;
+            --text:#1c2233;
+            --muted:#6b7280;
+            --primary:#1769ff;
+            --border:#dbe2ef;
+            --shadow:0 12px 28px rgba(15,24,50,.08);
+        }
+        [data-theme="dark"]{
+            --bg:#0b1220;
+            --surface:#0f172a;
+            --text:#e2e8f0;
+            --muted:#94a3b8;
+            --primary:#60a5fa;
+            --border:#1f2a44;
+            --shadow:0 14px 32px rgba(0,0,0,.35);
+        }
+        *{box-sizing:border-box;}
+        body{margin:0;font-family:"Microsoft YaHei",Arial,sans-serif;background:var(--bg);color:var(--text);}
+        nav{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;padding:12px 18px;gap:12px;}
+        .nav-left,.nav-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+        nav a{color:var(--primary);text-decoration:none;font-weight:600;padding:6px 10px;border-radius:999px;border:1px solid transparent;}
+        nav a.active{background:var(--primary);color:#fff;}
+        .lang-switch button,.theme-toggle button{border:1px solid var(--border);background:var(--surface);color:var(--primary);padding:6px 12px;border-radius:999px;font-weight:600;cursor:pointer;}
+        .lang-switch button.active,.theme-toggle button.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+        .container{max-width:1180px;margin:20px auto;padding:0 16px;}
+        .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);}
+        .page-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;}
+        .page-title{margin:0;font-size:22px;}
+        .publish-open-btn{background:var(--primary);color:#fff;border:1px solid var(--primary);padding:10px 16px;border-radius:999px;cursor:pointer;font-weight:700;}
+        .publish-open-btn:disabled{opacity:.45;cursor:not-allowed;}
+        .publish-card{padding:16px;margin-bottom:16px;}
+        .publish-title{font-size:18px;font-weight:700;margin:0 0 10px;}
+        .publish-tip{font-size:13px;color:var(--muted);margin:8px 0 0;}
+        .publish-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+        .publish-grid .full{grid-column:1/-1;}
+        input,textarea,button{font:inherit;}
+        input,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);}
+        textarea{min-height:84px;resize:vertical;}
+        button.primary{background:var(--primary);border:1px solid var(--primary);color:#fff;padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:700;}
+        button.ghost{background:var(--surface);border:1px solid var(--border);color:var(--primary);padding:8px 12px;border-radius:10px;cursor:pointer;}
+        .videos{display:grid;grid-template-columns:1fr;gap:14px;}
+        .video-card{padding:14px;display:flex;flex-direction:column;gap:10px;}
+        .video-card video{width:100%;max-height:420px;background:#000;border-radius:10px;}
+        .video-title{margin:0;font-size:17px;}
+        .video-meta{font-size:12px;color:var(--muted);}
+        .video-desc{margin:0;font-size:14px;line-height:1.5;color:var(--text);}
+        .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+        .actions button.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+        .action-meta{font-size:13px;color:var(--muted);}
+        .comments{border-top:1px dashed var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;}
+        .comment-item{border:1px solid var(--border);border-radius:8px;padding:8px;}
+        .comment-meta{font-size:12px;color:var(--muted);margin-bottom:4px;display:flex;justify-content:space-between;gap:8px;}
+        .comment-content{font-size:13px;white-space:pre-wrap;word-break:break-word;}
+        .comment-form{display:flex;gap:8px;}
+        .comment-form input{flex:1;}
+        .status{font-size:13px;color:var(--muted);}
+        .hidden{display:none !important;}
+        .publish-modal{position:fixed;inset:0;background:rgba(11,18,32,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:14px;}
+        .publish-modal-inner{width:min(680px, 96vw);}
+        .publish-modal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;}
+        .publish-modal-head button{padding:6px 12px;}
+    </style>
+</head>
+<body>
+<nav>
+    <div class="nav-left">
+        <a href="index.html" data-i18n-text="navHome">首页</a>
+        <a href="messages.html" data-i18n-text="navMessages">消息</a>
+        <a href="my.html" data-i18n-text="navMyPage">我的页面</a>
+        <a href="short-videos.html" class="active" data-i18n-text="navShortVideos">短视频</a>
+    </div>
+    <div class="nav-right">
+        <div class="lang-switch">
+            <button type="button" data-lang-btn="zh">中文</button>
+            <button type="button" data-lang-btn="en">English</button>
+        </div>
+        <div class="theme-toggle">
+            <button type="button" id="themeToggleBtn" data-i18n-text="themeToggleOn">深色模式</button>
+        </div>
+        <a href="login.html" id="loginLink" data-i18n-text="loginPrompt">去登录</a>
+    </div>
+</nav>
+
+<main class="container">
+    <section class="page-top">
+        <h1 class="page-title" data-i18n-text="shortVideoPageTitle">短视频展示</h1>
+        <button type="button" id="openPublishBtn" class="publish-open-btn" data-i18n-text="shortVideoPublishBtn">发布视频</button>
+    </section>
+    <p id="publishBlockedTip" class="status hidden"></p>
+    <section id="videos" class="videos"></section>
+</main>
+
+<div id="publishModal" class="publish-modal hidden">
+    <section class="card publish-card publish-modal-inner">
+        <div class="publish-modal-head">
+            <h2 class="publish-title" data-i18n-text="shortVideoPublishTitle">发布短视频</h2>
+            <button type="button" class="ghost" id="closePublishBtn">×</button>
+        </div>
+        <div class="publish-grid">
+            <input id="videoTitle" type="text" class="full" data-i18n-placeholder="shortVideoTitlePlaceholder" placeholder="请输入视频标题">
+            <textarea id="videoDesc" class="full" data-i18n-placeholder="shortVideoDescPlaceholder" placeholder="请输入视频描述（可选）"></textarea>
+            <input id="videoFile" class="full" type="file" accept="video/mp4,video/webm">
+            <button type="button" class="primary" id="publishBtn" data-i18n-text="shortVideoPublishBtn">发布视频</button>
+        </div>
+        <p class="publish-tip" id="publishTip"></p>
+    </section>
+</div>
+
+<script>
+    let currentUser = null;
+    let currentLang = window.appI18n ? appI18n.getLanguage() : 'zh';
+
+    const t = (key, fallback = '') => window.appI18n ? appI18n.translateKey(key, fallback) : fallback;
+    const escapeHtml = str => String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    const formatTime = value => {
+        if (!value) return '--';
+        const date = new Date(value.replace(' ', 'T'));
+        return Number.isNaN(date.getTime()) ? value : date.toLocaleString(currentLang === 'en' ? 'en-US' : 'zh-CN');
+    };
+
+    function initThemeToggle() {
+        const btn = document.getElementById('themeToggleBtn');
+        if (!btn) return;
+        const key = 'appTheme';
+        const getTheme = () => {
+            try { return localStorage.getItem(key) || 'light'; } catch { return 'light'; }
+        };
+        const updateButton = theme => {
+            btn.textContent = theme === 'dark'
+                ? t('themeToggleOff', '浅色模式')
+                : t('themeToggleOn', '深色模式');
+            btn.classList.toggle('active', theme === 'dark');
+        };
+        const apply = theme => {
+            document.documentElement.dataset.theme = theme;
+            try { localStorage.setItem(key, theme); } catch {}
+            updateButton(theme);
+        };
+        btn.addEventListener('click', () => apply(getTheme() === 'dark' ? 'light' : 'dark'));
+        document.addEventListener('appLanguageChange', () => updateButton(getTheme()));
+        apply(getTheme());
+    }
+
+    function canPublish(user) {
+        if (!user) return false;
+        if (user.role === 'admin' || user.role === 'super_admin') return true;
+        return user.role === 'user' && Number(user.level || 0) >= 40;
+    }
+
+    function updatePublishVisibility() {
+        const openPublishBtn = document.getElementById('openPublishBtn');
+        const blocked = document.getElementById('publishBlockedTip');
+        const tip = document.getElementById('publishTip');
+        if (!currentUser) {
+            openPublishBtn.disabled = false;
+            blocked.classList.remove('hidden');
+            blocked.textContent = t('shortVideoNeedLogin', '请先登录后再发布短视频。');
+            tip.textContent = t('shortVideoNeedLogin', '请先登录后再发布短视频。');
+            return;
+        }
+        if (!canPublish(currentUser)) {
+            openPublishBtn.disabled = false;
+            blocked.classList.remove('hidden');
+            blocked.textContent = t('shortVideoNeedLevel40', '普通用户需等级达到40级才能发布短视频。');
+            tip.textContent = t('shortVideoNeedLevel40', '普通用户需等级达到40级才能发布短视频。');
+            return;
+        }
+        openPublishBtn.disabled = false;
+        blocked.classList.add('hidden');
+        const roleBypass = currentUser.role === 'admin' || currentUser.role === 'super_admin';
+        tip.textContent = roleBypass
+            ? t('shortVideoPublishTipAdmin', '管理员可直接发布短视频。')
+            : t('shortVideoPublishTipUser', '当前等级满足发布条件（>=40级）。');
+    }
+
+    async function loadCurrentUser() {
+        try {
+            const res = await fetch('/my', { credentials: 'include' });
+            const data = await res.json();
+            currentUser = data && data.username ? data : null;
+        } catch {
+            currentUser = null;
+        }
+        const loginLink = document.getElementById('loginLink');
+        if (loginLink && currentUser) {
+            loginLink.href = 'my.html';
+            loginLink.textContent = t('navMyPage', '我的页面');
+        }
+        updatePublishVisibility();
+    }
+
+    function getCommentDeleteButton(comment, videoId) {
+        const canDelete = currentUser && (Number(comment.user_id) === Number(currentUser.id) || ['admin', 'super_admin'].includes(currentUser.role));
+        if (!canDelete) return '';
+        return `<button type="button" class="ghost" data-comment-delete="${comment.id}" data-video-id="${videoId}">${t('deleteBtn', '删除')}</button>`;
+    }
+
+    async function loadComments(videoId, wrap) {
+        wrap.innerHTML = `<div class="status">${t('empOrdersMsgLoading', '加载中...')}</div>`;
+        try {
+            const res = await fetch(`/api/shortVideos/${videoId}/comments?page=1&pageSize=20`, { credentials: 'include' });
+            const data = await res.json();
+            const rows = Array.isArray(data.rows) ? data.rows : [];
+            if (!rows.length) {
+                wrap.innerHTML = `<div class="status">${t('shortVideoCommentEmpty', '暂无评论')}</div>`;
+            } else {
+                wrap.innerHTML = rows.map(c => `
+                    <div class="comment-item">
+                        <div class="comment-meta">
+                            <span>${escapeHtml(c.nickname || c.username || t('commentFallbackUser', '用户'))} · ${formatTime(c.created_at)}</span>
+                            ${getCommentDeleteButton(c, videoId)}
+                        </div>
+                        <div class="comment-content">${escapeHtml(c.content)}</div>
+                    </div>
+                `).join('');
+            }
+        } catch {
+            wrap.innerHTML = `<div class="status">${t('shortVideoCommentLoadFail', '评论加载失败')}</div>`;
+        }
+    }
+
+    async function loadVideos() {
+        const box = document.getElementById('videos');
+        box.innerHTML = `<div class="status">${t('empOrdersMsgLoading', '加载中...')}</div>`;
+        try {
+            const res = await fetch('/api/shortVideos?page=1&pageSize=12', { credentials: 'include' });
+            const data = await res.json();
+            const rows = Array.isArray(data.rows) ? data.rows : [];
+            if (!rows.length) {
+                box.innerHTML = `<div class="status">${t('shortVideoEmpty', '暂无短视频')}</div>`;
+                return;
+            }
+            box.innerHTML = rows.map(row => {
+                const canDeleteVideo = currentUser && (Number(currentUser.id) === Number(row.user_id) || ['admin', 'super_admin'].includes(currentUser.role));
+                return `
+                    <article class="card video-card" data-video-id="${row.id}">
+                        <video src="${escapeHtml(row.video_url)}" controls preload="metadata"></video>
+                        <h3 class="video-title">${escapeHtml(row.title)}</h3>
+                        <div class="video-meta">${escapeHtml(row.author || '')} · ${formatTime(row.created_at)} · ${Math.max(0, Number(row.duration_sec || 0))}s</div>
+                        <p class="video-desc">${escapeHtml(row.description || '')}</p>
+                        <div class="actions">
+                            <button type="button" class="ghost ${row.likedByMe ? 'active' : ''}" data-like="${row.id}">${t('shortVideoLike', '点赞')} (${row.likeCount || 0})</button>
+                            <button type="button" class="ghost ${row.favoritedByMe ? 'active' : ''}" data-favorite="${row.id}">${t('shortVideoFavorite', '收藏')} (${row.favoriteCount || 0})</button>
+                            <span class="action-meta">${t('shortVideoComment', '评论')} ${row.commentCount || 0}</span>
+                            ${canDeleteVideo ? `<button type="button" class="ghost" data-delete-video="${row.id}">${t('deleteBtn', '删除')}</button>` : ''}
+                        </div>
+                        <section class="comments" id="comments-${row.id}">
+                            <div class="comment-list"></div>
+                            ${currentUser ? `
+                                <div class="comment-form">
+                                    <input type="text" maxlength="500" data-comment-input="${row.id}" placeholder="${escapeHtml(t('shortVideoCommentPlaceholder', '写下你的评论'))}">
+                                    <button type="button" class="primary" data-send-comment="${row.id}">${t('shortVideoCommentSend', '发送')}</button>
+                                </div>
+                            ` : `<div class="status">${t('shortVideoNeedLoginInteract', '登录后可点赞、评论和收藏。')}</div>`}
+                        </section>
+                    </article>
+                `;
+            }).join('');
+            rows.forEach(row => {
+                const section = document.getElementById(`comments-${row.id}`);
+                if (section) loadComments(row.id, section.querySelector('.comment-list'));
+            });
+        } catch {
+            box.innerHTML = `<div class="status">${t('shortVideoLoadFail', '短视频加载失败')}</div>`;
+        }
+    }
+
+    async function publishVideo() {
+        const title = document.getElementById('videoTitle').value.trim();
+        const description = document.getElementById('videoDesc').value.trim();
+        const file = document.getElementById('videoFile').files[0];
+        if (!title) return alert(t('shortVideoTitleRequired', '请填写视频标题'));
+        if (!file) return alert(t('shortVideoFileRequired', '请选择要上传的视频'));
+        const typeOk = ['video/mp4', 'video/webm'].includes(file.type);
+        if (!typeOk) return alert(t('shortVideoInvalidType', '仅支持 MP4 / WebM 视频'));
+        if (file.size > 300 * 1024 * 1024) return alert(t('shortVideoTooLarge', '视频文件不能超过300MB'));
+
+        const getDuration = () => new Promise(resolve => {
+            const el = document.createElement('video');
+            el.preload = 'metadata';
+            el.onloadedmetadata = () => {
+                resolve(Number.isFinite(el.duration) ? el.duration : 0);
+                URL.revokeObjectURL(el.src);
+            };
+            el.onerror = () => resolve(0);
+            el.src = URL.createObjectURL(file);
+        });
+        const durationSec = await getDuration();
+        if (durationSec > 180) return alert(t('shortVideoTooLong', '视频时长不能超过180秒'));
+
+        const fd = new FormData();
+        fd.append('title', title);
+        fd.append('description', description);
+        fd.append('durationSec', String(Math.round(durationSec || 0)));
+        fd.append('video', file);
+
+        const btn = document.getElementById('publishBtn');
+        btn.disabled = true;
+        try {
+            const res = await fetch('/api/shortVideos', {
+                method: 'POST',
+                body: fd,
+                credentials: 'include'
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                alert(data.message || t('shortVideoPublishFail', '发布失败'));
+                return;
+            }
+            alert(t('shortVideoPublishSuccess', '发布成功'));
+            document.getElementById('videoTitle').value = '';
+            document.getElementById('videoDesc').value = '';
+            document.getElementById('videoFile').value = '';
+            document.getElementById('publishModal').classList.add('hidden');
+            await loadVideos();
+        } catch {
+            alert(t('shortVideoPublishFail', '发布失败'));
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    async function toggleLike(videoId, btn) {
+        const res = await fetch(`/api/shortVideos/${videoId}/like`, { method: 'POST', credentials: 'include' });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            alert(data.message || t('shortVideoLikeFail', '点赞失败'));
+            return;
+        }
+        btn.classList.toggle('active', !!data.liked);
+        btn.textContent = `${t('shortVideoLike', '点赞')} (${data.likeCount || 0})`;
+    }
+
+    async function toggleFavorite(videoId, btn) {
+        const res = await fetch(`/api/shortVideos/${videoId}/favorite`, { method: 'POST', credentials: 'include' });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            alert(data.message || t('shortVideoFavoriteFail', '收藏失败'));
+            return;
+        }
+        btn.classList.toggle('active', !!data.favorited);
+        btn.textContent = `${t('shortVideoFavorite', '收藏')} (${data.favoriteCount || 0})`;
+    }
+
+    async function sendComment(videoId, section) {
+        const input = section.querySelector(`[data-comment-input="${videoId}"]`);
+        const content = String(input?.value || '').trim();
+        if (!content) return;
+        const res = await fetch(`/api/shortVideos/${videoId}/comments`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ content })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            alert(data.message || t('shortVideoCommentFail', '评论失败'));
+            return;
+        }
+        input.value = '';
+        await loadComments(videoId, section.querySelector('.comment-list'));
+    }
+
+    async function deleteVideo(videoId) {
+        if (!confirm(t('shortVideoDeleteConfirm', '确认删除该短视频？'))) return;
+        const res = await fetch(`/api/shortVideos/${videoId}`, { method: 'DELETE', credentials: 'include' });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            alert(data.message || t('shortVideoDeleteFail', '删除失败'));
+            return;
+        }
+        await loadVideos();
+    }
+
+    async function deleteComment(commentId, videoId, section) {
+        const res = await fetch(`/api/shortVideos/comments/${commentId}`, { method: 'DELETE', credentials: 'include' });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            alert(data.message || t('shortVideoDeleteCommentFail', '删除评论失败'));
+            return;
+        }
+        await loadComments(videoId, section.querySelector('.comment-list'));
+    }
+
+    function bindEvents() {
+        document.getElementById('publishBtn').addEventListener('click', publishVideo);
+        document.getElementById('openPublishBtn').addEventListener('click', () => {
+            if (!currentUser) {
+                alert(t('shortVideoNeedLogin', '请先登录后再发布短视频。'));
+                return;
+            }
+            if (!canPublish(currentUser)) {
+                alert(t('shortVideoNeedLevel40', '普通用户需等级达到40级才能发布短视频。'));
+                return;
+            }
+            document.getElementById('publishModal').classList.remove('hidden');
+        });
+        document.getElementById('closePublishBtn').addEventListener('click', () => {
+            document.getElementById('publishModal').classList.add('hidden');
+        });
+        document.getElementById('publishModal').addEventListener('click', e => {
+            if (e.target.id === 'publishModal') {
+                document.getElementById('publishModal').classList.add('hidden');
+            }
+        });
+        document.getElementById('videos').addEventListener('click', async e => {
+            const likeId = e.target.dataset.like;
+            if (likeId) return toggleLike(likeId, e.target);
+
+            const favoriteId = e.target.dataset.favorite;
+            if (favoriteId) return toggleFavorite(favoriteId, e.target);
+
+            const sendCommentId = e.target.dataset.sendComment;
+            if (sendCommentId) {
+                const section = document.getElementById(`comments-${sendCommentId}`);
+                return sendComment(sendCommentId, section);
+            }
+
+            const deleteVideoId = e.target.dataset.deleteVideo;
+            if (deleteVideoId) return deleteVideo(deleteVideoId);
+
+            const deleteCommentId = e.target.dataset.commentDelete;
+            if (deleteCommentId) {
+                const videoId = e.target.dataset.videoId;
+                const section = document.getElementById(`comments-${videoId}`);
+                return deleteComment(deleteCommentId, videoId, section);
+            }
+        });
+    }
+
+    async function bootstrap() {
+        if (window.appI18n) {
+            appI18n.initLanguageToggle();
+            document.addEventListener('appLanguageChange', async () => {
+                currentLang = appI18n.getLanguage();
+                await loadCurrentUser();
+                await loadVideos();
+            });
+        }
+        initThemeToggle();
+        await loadCurrentUser();
+        bindEvents();
+        await loadVideos();
+    }
+
+    document.addEventListener('DOMContentLoaded', bootstrap);
+</script>
+</body>
+</html>

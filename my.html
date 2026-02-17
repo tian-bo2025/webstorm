@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用户中心</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body{background:#f5f5f5;margin:0;padding:0;display:block;}
+    .avatar { width:100px; height:100px; border-radius:50%; margin:10px auto; display:block; object-fit:cover; }
+    .card { max-width:980px; margin:auto; padding:30px; border-radius:20px; box-shadow:0 15px 35px rgba(0,0,0,0.15); margin-top:50px; background:white; }
+    [data-theme="dark"] body{background:#0b1220;color:#e2e8f0;}
+    [data-theme="dark"] .topbar{background:#0f172a;box-shadow:0 2px 6px rgba(0,0,0,0.4);}
+    [data-theme="dark"] .topbar h1{color:#93c5fd;}
+    [data-theme="dark"] .card{background:#0f172a;color:#e2e8f0;box-shadow:0 15px 35px rgba(0,0,0,0.35);}
+    [data-theme="dark"] .info{background:#0b1220;}
+    [data-theme="dark"] .info span.label{color:#94a3b8;}
+    [data-theme="dark"] .info span.value{color:#e2e8f0;}
+    .signin-calendar-card{margin-top:20px;padding:16px;border-radius:14px;background:#f8faff;border:1px solid #e3e9f8;}
+    .calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+    .calendar-title{margin:0;font-size:18px;color:#1769ff;}
+    .calendar-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+    .calendar-controls button{border:1px solid #cfd9f4;background:#fff;color:#1769ff;border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:600;}
+    .calendar-month-label{font-weight:700;color:#334155;min-width:120px;text-align:center;}
+    .calendar-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;}
+    .calendar-stat-item{background:#fff;border:1px solid #dbe2ef;border-radius:10px;padding:10px;}
+    .calendar-stat-label{font-size:12px;color:#64748b;}
+    .calendar-stat-value{font-size:20px;font-weight:700;color:#1769ff;margin-top:2px;}
+    .calendar-week-header{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px;}
+    .calendar-week-day{text-align:center;font-size:12px;color:#64748b;padding:4px 0;}
+    .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:6px;}
+    .calendar-cell{min-height:64px;border-radius:10px;padding:6px;border:1px solid #dbe2ef;background:#fff;display:flex;flex-direction:column;justify-content:space-between;}
+    .calendar-day-num{font-size:13px;font-weight:700;color:#334155;}
+    .calendar-day-status{font-size:11px;color:#64748b;}
+    .calendar-cell.signed{background:#e8f3ff;border-color:#93c5fd;}
+    .calendar-cell.unsigned{background:#fff7ed;border-color:#fdba74;}
+    .calendar-cell.future{background:#f8fafc;border-style:dashed;opacity:.75;}
+    .calendar-cell.today{border-width:2px;border-color:#1769ff;}
+    .calendar-cell.streak{box-shadow:inset 0 0 0 1px #60a5fa;}
+    .calendar-cell.streak-current{box-shadow:inset 0 0 0 2px #1d4ed8;}
+    .calendar-empty{min-height:64px;}
+    .calendar-status{font-size:12px;color:#64748b;margin-top:8px;}
+    [data-theme="dark"] .signin-calendar-card{background:#0b1220;border-color:#1f2a44;}
+    [data-theme="dark"] .calendar-title{color:#93c5fd;}
+    [data-theme="dark"] .calendar-controls button{background:#0f172a;color:#93c5fd;border-color:#1f2a44;}
+    [data-theme="dark"] .calendar-month-label{color:#e2e8f0;}
+    [data-theme="dark"] .calendar-stat-item{background:#0f172a;border-color:#1f2a44;}
+    [data-theme="dark"] .calendar-stat-label,[data-theme="dark"] .calendar-status{color:#94a3b8;}
+    [data-theme="dark"] .calendar-stat-value{color:#93c5fd;}
+    [data-theme="dark"] .calendar-week-day{color:#94a3b8;}
+    [data-theme="dark"] .calendar-cell{background:#0f172a;border-color:#1f2a44;}
+    [data-theme="dark"] .calendar-day-num{color:#e2e8f0;}
+    [data-theme="dark"] .calendar-day-status{color:#94a3b8;}
+    [data-theme="dark"] .calendar-cell.signed{background:#0a2540;border-color:#1d4ed8;}
+    [data-theme="dark"] .calendar-cell.unsigned{background:#2a1608;border-color:#9a3412;}
+    [data-theme="dark"] .calendar-cell.future{background:#111827;border-color:#1f2a44;}
+    .my-two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;}
+    .my-col{display:flex;flex-direction:column;gap:12px;}
+    .my-col h2{margin-bottom:6px;}
+    .my-section{background:#f8f9fa;border-radius:12px;padding:12px;}
+    .progress-title,.permission-title{margin-bottom:6px;color:#666;}
+    .progress-track{background:#e9eef9;border-radius:10px;height:12px;overflow:hidden;}
+    .progress-text{font-size:12px;color:#666;margin-top:6px;}
+    .permission-body{font-size:13px;color:#555;line-height:1.6;}
+    [data-theme="dark"] .my-section{background:#0b1220;border:1px solid #1f2a44;}
+    [data-theme="dark"] .progress-title,[data-theme="dark"] .permission-title,[data-theme="dark"] .progress-text{color:#94a3b8;}
+    [data-theme="dark"] .progress-track{background:#111827;}
+    [data-theme="dark"] .permission-body{color:#cbd5e1;}
+    @media(max-width:900px){
+      .my-two-col{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <h1 data-i18n-text="myPageTitle">我的页面</h1>
+    <div class="lang-switch">
+      <button type="button" data-lang-btn="zh">中文</button>
+      <button type="button" data-lang-btn="en">English</button>
+    </div>
+    <div class="theme-toggle">
+      <button type="button" id="themeToggleBtn" data-i18n-text="themeToggleOn">深色模式</button>
+    </div>
+    <a class="back-home" href="index.html" data-i18n-text="backToHome">回到主页</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="my-two-col">
+    <div class="my-col account-col">
+      <h2 data-i18n-text="userCenterTitle">用户中心</h2>
+      <img id="avatarPreview" class="avatar" src="" alt="头像">
+      <div class="info"><span class="label" data-i18n-text="labelUsername">用户名：</span><span class="value" id="username">加载中...</span></div>
+      <div class="info"><span class="label" data-i18n-text="labelEmail">邮箱：</span><span class="value" id="email"></span></div>
+      <div class="info"><span class="label" data-i18n-text="labelPhone">手机号：</span><span class="value" id="phone"></span></div>
+      <div class="info"><span class="label" data-i18n-text="labelRole">角色：</span><span class="value" id="role"></span></div>
+      <button class="btn btn-primary" onclick="logout()" data-i18n-text="logoutBtn">退出登录</button>
+      <button class="btn btn-secondary" onclick="goEditProfile()" data-i18n-text="editProfileBtn">修改资料</button>
+      <button class="btn btn-secondary" onclick="goUploadAvatar()" data-i18n-text="uploadAvatarBtn">上传头像</button>
+      <div class="feature" data-i18n-text="featurePlaceholder">更多功能待实现...</div>
+      <div class="my-section">
+        <div class="permission-title" data-i18n-text="permissionTitle">每段等级的权限</div>
+        <div class="permission-body">
+          <div data-i18n-text="permissionRule1">1. 等级 0-9：仅浏览</div>
+          <div data-i18n-text="permissionRule2">2. 等级 10-29：可发布产品、可评论产品</div>
+          <div data-i18n-text="permissionRule3">3. 等级 30+：可在公告详情留言</div>
+        </div>
+      </div>
+      <div class="danger-zone">
+        <button class="btn btn-danger" onclick="showDeleteDialog()" data-i18n-text="deleteAccountBtn">注销用户</button>
+      </div>
+    </div>
+    <div class="my-col signin-col">
+      <div class="info"><span class="label" data-i18n-text="labelLevel">等级：</span><span class="value" id="level"></span></div>
+      <div class="info"><span class="label" data-i18n-text="labelSigninCount">已签到次数：</span><span class="value" id="signinCount"></span></div>
+      <div class="info"><span class="label" data-i18n-text="labelNextRemain">距离下一等级：</span><span class="value" id="nextRemain"></span></div>
+      <button class="btn btn-secondary" onclick="signIn()" data-i18n-text="signinBtn">签到</button>
+      <div class="my-section">
+        <div class="progress-title" data-i18n-text="levelProgressTitle">等级进度</div>
+        <div class="progress-track">
+          <div id="levelProgress" style="height:12px;width:0;background:#1769ff;"></div>
+        </div>
+        <div id="levelProgressText" class="progress-text"></div>
+      </div>
+      <div class="signin-calendar-card">
+        <div class="calendar-toolbar">
+          <h3 class="calendar-title" data-i18n-text="signinCalendarTitle">签到日历</h3>
+          <div class="calendar-controls">
+            <button type="button" id="calendarPrevBtn" data-i18n-text="calendarPrevMonth">上个月</button>
+            <span id="calendarMonthLabel" class="calendar-month-label">-</span>
+            <button type="button" id="calendarNextBtn" data-i18n-text="calendarNextMonth">下个月</button>
+            <button type="button" id="calendarTodayBtn" data-i18n-text="calendarCurrentMonth">回到本月</button>
+          </div>
+        </div>
+        <div class="calendar-stats">
+          <div class="calendar-stat-item">
+            <div class="calendar-stat-label" data-i18n-text="calendarStatMonthCount">本月签到</div>
+            <div id="calendarMonthCount" class="calendar-stat-value">0</div>
+          </div>
+          <div class="calendar-stat-item">
+            <div class="calendar-stat-label" data-i18n-text="calendarStatCurrentStreak">当前连续</div>
+            <div id="calendarCurrentStreak" class="calendar-stat-value">0</div>
+          </div>
+          <div class="calendar-stat-item">
+            <div class="calendar-stat-label" data-i18n-text="calendarStatLongestStreak">最长连续</div>
+            <div id="calendarLongestStreak" class="calendar-stat-value">0</div>
+          </div>
+        </div>
+        <div id="calendarWeekHeader" class="calendar-week-header"></div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+        <div id="calendarStatus" class="calendar-status"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <div id="deleteDialog" class="delete-dialog">
+  <div class="delete-dialog-body">
+    <h3 data-i18n-text="deleteDialogTitle">风险提示</h3>
+    <p data-i18n-text="deleteDialogDesc1">注销账户后，所有个人数据会立即删除且无法恢复，历史记录和发布内容将无法找回。</p>
+    <p data-i18n-text="deleteDialogDesc2">若您仍决定注销，请确认您已备份必要信息。</p>
+    <div class="delete-dialog-actions">
+      <button id="deleteConfirmBtn" class="btn btn-danger" onclick="confirmDeleteAccount()" data-i18n-text="deleteDialogConfirm">我已知晓风险，继续注销</button>
+      <button class="btn btn-primary" onclick="hideDeleteDialog()" data-i18n-text="deleteDialogCancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<script src="scripts/i18n.js"></script>
+<script>
+  const MY_TRANSLATIONS = {
+    zh: {
+      myPageTitle: '我的页面',
+      backToHome: '回到主页',
+      themeToggleOn: '深色模式',
+      themeToggleOff: '浅色模式',
+      userCenterTitle: '用户中心',
+      labelUsername: '用户名：',
+      labelEmail: '邮箱：',
+      labelPhone: '手机号：',
+      labelRole: '角色：',
+      labelLevel: '等级：',
+      labelSigninCount: '已签到次数：',
+      labelNextRemain: '距离下一等级：',
+      logoutBtn: '退出登录',
+      editProfileBtn: '修改资料',
+      uploadAvatarBtn: '上传头像',
+      signinBtn: '签到',
+      featurePlaceholder: '更多功能待实现...',
+      levelProgressTitle: '等级进度',
+      permissionTitle: '每段等级的权限',
+      permissionRule1: '1. 等级 0-9：仅浏览',
+      permissionRule2: '2. 等级 10-29：可发布产品、可评论产品',
+      permissionRule3: '3. 等级 30+：可在公告详情留言',
+      signinCalendarTitle: '签到日历',
+      calendarPrevMonth: '上个月',
+      calendarNextMonth: '下个月',
+      calendarCurrentMonth: '回到本月',
+      calendarWeekMon: '一',
+      calendarWeekTue: '二',
+      calendarWeekWed: '三',
+      calendarWeekThu: '四',
+      calendarWeekFri: '五',
+      calendarWeekSat: '六',
+      calendarWeekSun: '日',
+      calendarStatMonthCount: '本月签到',
+      calendarStatCurrentStreak: '当前连续',
+      calendarStatLongestStreak: '最长连续',
+      calendarSigned: '已签到',
+      calendarUnsigned: '未签到',
+      calendarToday: '今天',
+      calendarFuture: '未来',
+      calendarLoadFail: '签到日历加载失败',
+      calendarNoData: '暂无签到记录',
+      calendarUnitDays: '天',
+      calendarStatusLoaded: '已加载 {year}-{month} 数据',
+      deleteAccountBtn: '注销用户',
+      deleteDialogTitle: '风险提示',
+      deleteDialogDesc1: '注销账户后，所有个人数据会立即删除且无法恢复，历史记录和发布内容将无法找回。',
+      deleteDialogDesc2: '若您仍决定注销，请确认您已备份必要信息。',
+      deleteDialogConfirm: '我已知晓风险，继续注销',
+      deleteDialogCancel: '取消'
+    },
+    en: {
+      myPageTitle: 'My page',
+      backToHome: 'Back to home',
+      themeToggleOn: 'Dark mode',
+      themeToggleOff: 'Light mode',
+      userCenterTitle: 'User center',
+      labelUsername: 'Username:',
+      labelEmail: 'Email:',
+      labelPhone: 'Phone:',
+      labelRole: 'Role:',
+      labelLevel: 'Level:',
+      labelSigninCount: 'Check-ins:',
+      labelNextRemain: 'Next level in:',
+      logoutBtn: 'Log out',
+      editProfileBtn: 'Edit profile',
+      uploadAvatarBtn: 'Upload avatar',
+      signinBtn: 'Daily check-in',
+      featurePlaceholder: 'More features coming soon...',
+      levelProgressTitle: 'Level progress',
+      permissionTitle: 'Per-level permissions',
+      permissionRule1: '1. Levels 0-9: browse only',
+      permissionRule2: '2. Levels 10-29: can post and comment on products',
+      permissionRule3: '3. Level 30+: can leave comments on announcements',
+      signinCalendarTitle: 'Sign-in calendar',
+      calendarPrevMonth: 'Prev month',
+      calendarNextMonth: 'Next month',
+      calendarCurrentMonth: 'This month',
+      calendarWeekMon: 'Mon',
+      calendarWeekTue: 'Tue',
+      calendarWeekWed: 'Wed',
+      calendarWeekThu: 'Thu',
+      calendarWeekFri: 'Fri',
+      calendarWeekSat: 'Sat',
+      calendarWeekSun: 'Sun',
+      calendarStatMonthCount: 'Month sign-ins',
+      calendarStatCurrentStreak: 'Current streak',
+      calendarStatLongestStreak: 'Longest streak',
+      calendarSigned: 'Signed',
+      calendarUnsigned: 'Missed',
+      calendarToday: 'Today',
+      calendarFuture: 'Future',
+      calendarLoadFail: 'Failed to load sign-in calendar',
+      calendarNoData: 'No sign-in records',
+      calendarUnitDays: 'days',
+      calendarStatusLoaded: 'Loaded {year}-{month}',
+      deleteAccountBtn: 'Delete account',
+      deleteDialogTitle: 'Risk notice',
+      deleteDialogDesc1: 'Deleting your account removes all personal data immediately and irreversibly.',
+      deleteDialogDesc2: 'Please make sure you have backed up anything important before continuing.',
+      deleteDialogConfirm: 'I understand the risk, delete',
+      deleteDialogCancel: 'Cancel'
+    }
+  };
+  if (window.appI18n) {
+    appI18n.registerTranslations(MY_TRANSLATIONS);
+    appI18n.initLanguageToggle();
+  }
+</script>
+<script>
+  let calendarViewYear = new Date().getFullYear();
+  let calendarViewMonth = new Date().getMonth() + 1;
+  let calendarToday = '';
+  let calendarSignedSet = new Set();
+  let calendarCurrentStreakSet = new Set();
+  let calendarLastStats = { monthCount: 0, currentStreak: 0, longestStreak: 0 };
+
+  const tr = (key, fallback = '') => window.appI18n ? appI18n.translateKey(key, fallback) : fallback;
+  const pad2 = n => String(n).padStart(2, '0');
+  const dateKey = (y, m, d) => `${y}-${pad2(m)}-${pad2(d)}`;
+  function getDefaultAvatarDataUri(){
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+      <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#3b82f6"/>
+          <stop offset="100%" stop-color="#7c3aed"/>
+        </linearGradient>
+      </defs>
+      <circle cx="60" cy="60" r="60" fill="url(#bg)"/>
+      <circle cx="60" cy="44" r="18" fill="#ffffff" fill-opacity="0.92"/>
+      <path d="M24 102c6-19 21-29 36-29s30 10 36 29" fill="#ffffff" fill-opacity="0.92"/>
+    </svg>`;
+    return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+  }
+  function applyAvatarFallback(imgEl, avatarUrl){
+    if (!imgEl) return;
+    const defaultAvatar = getDefaultAvatarDataUri();
+    imgEl.onerror = () => {
+      imgEl.onerror = null;
+      imgEl.src = defaultAvatar;
+    };
+    const safeUrl = String(avatarUrl || '').trim();
+    imgEl.src = safeUrl || defaultAvatar;
+  }
+  const addDays = (key, delta) => {
+    const [y, m, d] = String(key).split('-').map(Number);
+    if (![y, m, d].every(Number.isFinite)) return '';
+    const dt = new Date(Date.UTC(y, m - 1, d) + delta * 24 * 60 * 60 * 1000);
+    return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`;
+  };
+
+  function getCalendarMonthLabel(year, month){
+    if (window.appI18n && appI18n.getLanguage() === 'en') {
+      return new Date(year, month - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    }
+    return `${year}年${month}月`;
+  }
+
+  function renderWeekHeader(){
+    const weekHeader = document.getElementById('calendarWeekHeader');
+    if (!weekHeader) return;
+    const labels = [
+      tr('calendarWeekMon', '一'),
+      tr('calendarWeekTue', '二'),
+      tr('calendarWeekWed', '三'),
+      tr('calendarWeekThu', '四'),
+      tr('calendarWeekFri', '五'),
+      tr('calendarWeekSat', '六'),
+      tr('calendarWeekSun', '日')
+    ];
+    weekHeader.innerHTML = labels.map(label => `<div class="calendar-week-day">${label}</div>`).join('');
+  }
+
+  function buildCurrentStreakSet(){
+    calendarCurrentStreakSet = new Set();
+    if (!calendarToday) return;
+    let anchor = calendarSignedSet.has(calendarToday) ? calendarToday : addDays(calendarToday, -1);
+    while (anchor && calendarSignedSet.has(anchor)) {
+      calendarCurrentStreakSet.add(anchor);
+      anchor = addDays(anchor, -1);
+    }
+  }
+
+  function renderCalendarGrid(){
+    const monthLabel = document.getElementById('calendarMonthLabel');
+    const grid = document.getElementById('calendarGrid');
+    if (!monthLabel || !grid) return;
+    monthLabel.textContent = getCalendarMonthLabel(calendarViewYear, calendarViewMonth);
+    grid.innerHTML = '';
+
+    const firstDay = new Date(calendarViewYear, calendarViewMonth - 1, 1);
+    const daysInMonth = new Date(calendarViewYear, calendarViewMonth, 0).getDate();
+    const mondayOffset = (firstDay.getDay() + 6) % 7;
+    for (let i = 0; i < mondayOffset; i++) {
+      const empty = document.createElement('div');
+      empty.className = 'calendar-empty';
+      grid.appendChild(empty);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const key = dateKey(calendarViewYear, calendarViewMonth, d);
+      const isSigned = calendarSignedSet.has(key);
+      const isToday = key === calendarToday;
+      const isFuture = calendarToday && key > calendarToday;
+      const isStreak = isSigned && (calendarSignedSet.has(addDays(key, -1)) || calendarSignedSet.has(addDays(key, 1)));
+      const isCurrentStreak = calendarCurrentStreakSet.has(key);
+
+      let statusText = tr('calendarUnsigned', '未签到');
+      if (isFuture) statusText = tr('calendarFuture', '未来');
+      if (isSigned) statusText = tr('calendarSigned', '已签到');
+      if (isToday) statusText = tr('calendarToday', '今天');
+
+      const cell = document.createElement('div');
+      cell.className = `calendar-cell ${isSigned ? 'signed' : (isFuture ? 'future' : 'unsigned')} ${isToday ? 'today' : ''} ${isStreak ? 'streak' : ''} ${isCurrentStreak ? 'streak-current' : ''}`.trim();
+      cell.innerHTML = `<div class="calendar-day-num">${d}</div><div class="calendar-day-status">${statusText}</div>`;
+      grid.appendChild(cell);
+    }
+  }
+
+  function setCalendarStats(stats = {}){
+    const unit = tr('calendarUnitDays', '天');
+    const monthCountEl = document.getElementById('calendarMonthCount');
+    const currentStreakEl = document.getElementById('calendarCurrentStreak');
+    const longestStreakEl = document.getElementById('calendarLongestStreak');
+    if (monthCountEl) monthCountEl.textContent = Number(stats.monthCount || 0);
+    if (currentStreakEl) currentStreakEl.textContent = `${Number(stats.currentStreak || 0)} ${unit}`;
+    if (longestStreakEl) longestStreakEl.textContent = `${Number(stats.longestStreak || 0)} ${unit}`;
+  }
+
+  async function loadSigninCalendar(year = calendarViewYear, month = calendarViewMonth){
+    calendarViewYear = year;
+    calendarViewMonth = month;
+    const statusEl = document.getElementById('calendarStatus');
+    if (statusEl) statusEl.textContent = '';
+    try {
+      const res = await fetch(`/api/signinCalendar?year=${year}&month=${month}`, { credentials: 'include' });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || 'load_failed');
+      calendarToday = data.today || '';
+      calendarSignedSet = new Set(Array.isArray(data.signedDates) ? data.signedDates : []);
+      calendarLastStats = data.stats || { monthCount: 0, currentStreak: 0, longestStreak: 0 };
+      buildCurrentStreakSet();
+      setCalendarStats(calendarLastStats);
+      renderWeekHeader();
+      renderCalendarGrid();
+      if (statusEl) {
+        const monthTxt = pad2(calendarViewMonth);
+        statusEl.textContent = tr('calendarStatusLoaded', '已加载 {year}-{month} 数据')
+          .replace('{year}', String(calendarViewYear))
+          .replace('{month}', monthTxt);
+      }
+    } catch (err) {
+      if (statusEl) statusEl.textContent = tr('calendarLoadFail', '签到日历加载失败');
+      renderWeekHeader();
+      renderCalendarGrid();
+    }
+  }
+
+  function bindCalendarEvents(){
+    const prevBtn = document.getElementById('calendarPrevBtn');
+    const nextBtn = document.getElementById('calendarNextBtn');
+    const todayBtn = document.getElementById('calendarTodayBtn');
+    prevBtn?.addEventListener('click', () => {
+      let year = calendarViewYear;
+      let month = calendarViewMonth - 1;
+      if (month < 1) { month = 12; year -= 1; }
+      loadSigninCalendar(year, month);
+    });
+    nextBtn?.addEventListener('click', () => {
+      let year = calendarViewYear;
+      let month = calendarViewMonth + 1;
+      if (month > 12) { month = 1; year += 1; }
+      loadSigninCalendar(year, month);
+    });
+    todayBtn?.addEventListener('click', () => {
+      const now = new Date();
+      loadSigninCalendar(now.getFullYear(), now.getMonth() + 1);
+    });
+  }
+
+  function initThemeToggle(){
+    const btn = document.getElementById('themeToggleBtn');
+    if (!btn) return;
+    const key = 'appTheme';
+    const getTheme = () => {
+      try { return localStorage.getItem(key) || 'light'; } catch { return 'light'; }
+    };
+    const setTheme = theme => {
+      document.documentElement.dataset.theme = theme;
+      try { localStorage.setItem(key, theme); } catch {}
+      updateThemeButton(theme);
+    };
+    const updateThemeButton = theme => {
+      const translateKey = window.appI18n ? appI18n.translateKey : (k, f) => (f || '');
+      const nextLabel = theme === 'dark'
+        ? translateKey('themeToggleOff', '浅色模式')
+        : translateKey('themeToggleOn', '深色模式');
+      btn.textContent = nextLabel;
+      btn.classList.toggle('active', theme === 'dark');
+    };
+    btn.addEventListener('click', () => {
+      const next = getTheme() === 'dark' ? 'light' : 'dark';
+      setTheme(next);
+    });
+    setTheme(getTheme());
+    document.addEventListener('appLanguageChange', () => updateThemeButton(getTheme()));
+  }
+
+  // ================== 用户信息加载 ==================
+  initThemeToggle();
+  bindCalendarEvents();
+  applyAvatarFallback(document.getElementById('avatarPreview'), '');
+  fetch('/my', { credentials:'include' })
+          .then(res => res.json())
+          .then(data => {
+            if(!data.username){ window.location.href = 'login.html'; return; }
+            document.getElementById('username').innerText = data.username;
+            document.getElementById('email').innerText = data.email || '未设置';
+            document.getElementById('phone').innerText = data.phone || '未设置';
+            if (data.role === 'super_admin') {
+              document.getElementById('role').innerText = '超级管理员';
+            } else if (data.role === 'admin') {
+              document.getElementById('role').innerText = '管理员';
+            } else {
+              document.getElementById('role').innerText = '普通用户';
+            }
+            updateLevelUI(data.level ?? 0);
+            applyAvatarFallback(document.getElementById('avatarPreview'), data.avatar);
+            const now = new Date();
+            loadSigninCalendar(now.getFullYear(), now.getMonth() + 1);
+          }).catch(()=> window.location.href='login.html');
+
+  // ================== 功能函数 ==================
+  function logout(){
+    if(confirm('确定要退出登录吗？')){
+      fetch('/logout', { credentials:'include' }).then(()=> window.location.href='login.html');
+    }
+  }
+
+  function goEditProfile(){
+    window.location.href = 'my/edit.html';
+  }
+
+  function goUploadAvatar(){
+    window.location.href = 'my/avatarUpload.html';
+  }
+
+  function signIn(){
+    fetch('/api/signin', { method:'POST', credentials:'include' })
+      .then(res => res.json())
+      .then(data => {
+        if (!data.success) return alert(data.message || '签到失败');
+        updateLevelUI(data.level ?? 0, data);
+        loadSigninCalendar(calendarViewYear, calendarViewMonth);
+        alert(data.signedToday ? '今天已签到' : '签到成功，等级已更新');
+      });
+  }
+
+  function updateLevelUI(level, extra){
+    document.getElementById('level').innerText = level;
+    document.getElementById('signinCount').innerText = level;
+    let nextText = '已达到最高段';
+    let remain = 0;
+    let progress = 100;
+    if (extra && extra.nextLevel) {
+      remain = extra.remaining ?? 0;
+      progress = extra.progress ?? 0;
+      nextText = `还需 ${remain} 次`;
+    } else {
+      // 由前端计算
+      if (level < 10) {
+        remain = 10 - level;
+        progress = Math.round((level / 10) * 100);
+        nextText = `还需 ${remain} 次`;
+      } else if (level < 30) {
+        remain = 30 - level;
+        progress = Math.round(((level - 10) / 20) * 100);
+        nextText = `还需 ${remain} 次`;
+      }
+    }
+    document.getElementById('nextRemain').innerText = nextText;
+    document.getElementById('levelProgress').style.width = `${progress}%`;
+    document.getElementById('levelProgressText').innerText = `进度：${progress}%`;
+  }
+
+  document.addEventListener('appLanguageChange', () => {
+    renderWeekHeader();
+    renderCalendarGrid();
+    const now = new Date();
+    if (!calendarToday) {
+      loadSigninCalendar(now.getFullYear(), now.getMonth() + 1);
+    } else {
+      setCalendarStats(calendarLastStats);
+      const statusEl = document.getElementById('calendarStatus');
+      if (statusEl) {
+        statusEl.textContent = tr('calendarStatusLoaded', '已加载 {year}-{month} 数据')
+          .replace('{year}', String(calendarViewYear))
+          .replace('{month}', pad2(calendarViewMonth));
+      }
+    }
+  });
+
+  function showDeleteDialog(){
+    document.getElementById('deleteDialog').classList.add('visible');
+  }
+
+  function hideDeleteDialog(){
+    document.getElementById('deleteDialog').classList.remove('visible');
+  }
+
+  function confirmDeleteAccount(){
+    const btn = document.getElementById('deleteConfirmBtn');
+    if (!btn) return;
+    btn.disabled = true;
+    fetch('/my/deleteAccount', { method:'POST', credentials:'include' })
+      .then(res => res.json())
+      .then(data => {
+        if (!data.success) {
+          alert(data.message || '注销失败，请稍后重试');
+          return;
+        }
+        alert('账号已注销，正在跳转登录页');
+        window.location.href = 'login.html';
+      })
+      .catch(() => {
+        alert('注销请求失败，请稍后再试');
+      })
+      .finally(() => {
+        btn.disabled = false;
+        hideDeleteDialog();
+      });
+  }
+</script>
+
+</body>
+</html>

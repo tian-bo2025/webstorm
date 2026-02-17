@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员 - 产品管理</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* sidebar + main */
+        .container { display:flex; max-width:1200px; margin:20px auto; }
+        .sidebar { width:200px; background:white; padding:15px; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.1); margin-right:20px; }
+        .main { flex:1; background:white; padding:20px; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.1); }
+
+        /* 表格 */
+        table { width:100%; border-collapse: collapse; margin-top:10px; }
+        th, td { border:1px solid #ddd; padding:8px; text-align:center; }
+        th { background:#f0f4ff; }
+        img.product-img { width:80px; }
+
+        /* 按钮 */
+        button { padding:5px 10px; border:none; border-radius:5px; cursor:pointer; margin:2px; }
+        button.edit { background:#1769ff; color:white; }
+        button.delete { background:#e74c3c; color:white; }
+        button.top { background:#27ae60; color:white; }
+
+        /* Modal 弹窗 */
+        .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; }
+        .modal-content { background:white; padding:20px; border-radius:10px; width:90%; max-width:500px; max-height:90%; overflow:auto; }
+        .modal textarea { width:100%; height:120px; margin-bottom:10px; }
+        .modal input[type=text], .modal input[type=file] { width:100%; margin-bottom:10px; }
+        .modal button { width:100%; margin-top:5px; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>后台管理 - 产品管理</h1>
+</header>
+
+<div class="container">
+    <div class="sidebar">
+        <h3>管理菜单</h3>
+        <a href="users.html">人员管理</a>
+        <a href="products.html">产品管理</a>
+    </div>
+
+    <div class="main">
+        <h2>主页已展示产品</h2>
+        <table id="productTable">
+            <thead>
+            <tr><th>ID</th><th>标题</th><th>文案</th><th>图片</th><th>操作</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <h2>添加新产品</h2>
+        <form id="addProductForm">
+            <input type="text" name="title" placeholder="标题" required>
+            <textarea name="description" placeholder="文案"></textarea>
+            <input type="file" name="image" accept="image/*" multiple>
+            <button type="submit">添加产品</button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal 弹窗 -->
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <h3 id="modalTitle"></h3>
+        <input type="text" id="modalInputTitle" placeholder="标题">
+        <textarea id="modalInputDesc" placeholder="文案"></textarea>
+        <input type="file" id="modalInputImage" accept="image/*" multiple>
+        <button id="modalSaveBtn">保存</button>
+        <button onclick="closeModal()">取消</button>
+    </div>
+</div>
+
+<script>
+    // ================== 全局变量 ==================
+    let currentEditId = null;
+
+    // ================== Modal ==================
+    function openModal(action, id, title='', description=''){
+        currentEditId = id;
+        document.getElementById('modalTitle').innerText = action==='editTitle'?'修改标题':action==='editDescription'?'修改文案':'修改图片';
+        document.getElementById('modalInputTitle').style.display = action==='editTitle'?'block':'none';
+        document.getElementById('modalInputDesc').style.display = action==='editDescription'?'block':'none';
+        document.getElementById('modalInputImage').style.display = action==='editImage'?'block':'none';
+        document.getElementById('modalInputTitle').value = title;
+        document.getElementById('modalInputDesc').value = description;
+        document.getElementById('modal').style.display = 'flex';
+    }
+
+    function closeModal(){ document.getElementById('modal').style.display='none'; }
+
+    // ================== 加载产品 ==================
+    async function loadProducts(){
+        const tbody = document.querySelector('#productTable tbody');
+        tbody.innerHTML = '';
+        const resp = await fetch('/admin/getProducts');
+        const products = await resp.json();
+        products.forEach(p=>{
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+            <td>${p.id}</td>
+            <td>${p.title}</td>
+            <td>${p.description}</td>
+            <td>${p.image?'<img class="product-img" src="'+p.image+'">':''}</td>
+            <td>
+                <button class="edit" onclick="openModal('editTitle',${p.id},'${p.title}')">修改标题</button>
+                <button class="edit" onclick="openModal('editDescription',${p.id},'','${p.description}')">修改文案</button>
+                <button class="edit" onclick="openModal('editImage',${p.id})">修改图片</button>
+                <button class="top" onclick="topProduct(${p.id})">置顶</button>
+                <button class="delete" onclick="deleteProduct(${p.id})">删除</button>
+            </td>
+        `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // ================== 保存修改 ==================
+    document.getElementById('modalSaveBtn').onclick = function(){
+        const title = document.getElementById('modalInputTitle').value;
+        const desc = document.getElementById('modalInputDesc').value;
+        const files = document.getElementById('modalInputImage').files;
+
+        const form = new FormData();
+        form.append('id', currentEditId);
+        if(title) form.append('title', title);
+        if(desc) form.append('description', desc);
+        if(files.length>0) {
+            for(let i=0;i<files.length;i++) form.append('image', files[i]);
+        }
+
+        fetch('/admin/editProduct',{method:'POST',body:form})
+            .then(r=>r.json())
+            .then(res=>{
+                alert(res.message);
+                closeModal();
+                loadProducts();
+            });
+    };
+
+    // ================== 删除 ==================
+    function deleteProduct(id){
+        if(!confirm('确认删除该产品吗？')) return;
+        fetch('/admin/deleteProduct',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})})
+            .then(r=>r.json()).then(res=>{ alert(res.message); loadProducts(); });
+    }
+
+    // ================== 置顶 ==================
+    function topProduct(id){
+        fetch('/admin/topProduct',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})})
+            .then(r=>r.json()).then(res=>{ alert(res.message); loadProducts(); });
+    }
+
+    // ================== 添加新产品 ==================
+    document.getElementById('addProductForm').onsubmit = function(e){
+        e.preventDefault();
+        const form = new FormData(this);
+        fetch('/admin/addProduct',{method:'POST',body:form}).then(r=>r.json()).then(res=>{
+            alert(res.message);
+            loadProducts();
+            this.reset();
+        });
+    };
+
+    window.onload = loadProducts;
+</script>
+</body>
+</html>
